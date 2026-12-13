@@ -5,6 +5,11 @@
 
 LOCALES_FILE="$ZT_PLUGIN_DIR/data/locales.txt"
 PROFILE_SNIPPET=/etc/profile.d/zerotermux-locale.sh
+BACKUP_DIR="$ZT_PLUGIN_DATA/backup"
+
+# Every file apply_locale may create or rewrite; plugin_backup skips the ones
+# that do not exist yet and restore_state removes the ones backup never saw.
+LOCALE_TARGETS="/etc/locale.gen /etc/locale.conf /etc/default/locale /etc/sysconfig/language $PROFILE_SNIPPET"
 
 # Prints the package manager family for this environment: apt, dnf, pacman,
 # zypper, xbps or apk. The manifest's environments list already limits the
@@ -110,6 +115,46 @@ write_profile_snippet() {
 # Runs a package-manager command with its chatter on standard error, so the
 # protocol's standard output carries only JSON lines and events.
 pm() { "$@" 1>&2; }
+
+# Copies each target into $BACKUP_DIR under its absolute path, once per plugin
+# data dir: the first apply records the pristine state and later applies keep
+# it, so a failed switch can always return to what was there before the plugin.
+plugin_backup() {
+    [ -f "$BACKUP_DIR/.done" ] && return 0
+    mkdir -p "$BACKUP_DIR" || return 1
+    for _pb_p in $LOCALE_TARGETS; do
+        _pb_dst="$BACKUP_DIR$_pb_p"
+        if [ -d "$_pb_p" ]; then
+            mkdir -p "$_pb_dst"
+            (cd "$_pb_p" && find . \( -type f -o -type l \) | while IFS= read -r _pb_f; do
+                mkdir -p "$_pb_dst/$(dirname "$_pb_f")"
+                cp -a "$_pb_f" "$_pb_dst/$_pb_f" 2>/dev/null || true
+            done)
+        elif [ -f "$_pb_p" ] || [ -L "$_pb_p" ]; then
+            mkdir -p "$(dirname "$_pb_dst")"
+            cp -a "$_pb_p" "$_pb_dst" 2>/dev/null || true
+        fi
+    done
+    : > "$BACKUP_DIR/.done"
+    return 0
+}
+
+# Puts every target back the way backup found it: backed-up files return,
+# files the plugin created where nothing existed are removed again.
+restore_state() {
+    [ -d "$BACKUP_DIR" ] || return 0
+    (cd "$BACKUP_DIR" && find . \( -type f -o -type l \) ! -name .done | while IFS= read -r _pr_f; do
+        _pr_t=${_pr_f#./}
+        mkdir -p "$(dirname "/$_pr_t")" 2>/dev/null
+        cp -a "$_pr_f" "/$_pr_t" 2>/dev/null || true
+    done)
+    for _rs_p in $LOCALE_TARGETS; do
+        if [ ! -e "$BACKUP_DIR$_rs_p" ] && [ ! -L "$BACKUP_DIR$_rs_p" ]; then
+            rm -f "$_rs_p"
+        fi
+    done
+    return 0
+}
 
 # Sets the locale on this environment. $1 is the locale value; the caller has
 # already validated it against the table. Emits progress/status events.

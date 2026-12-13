@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "id": "dev.zerotermux.locale",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": 1,
   "name": {
     "en": "System language",

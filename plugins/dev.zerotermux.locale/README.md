@@ -72,6 +72,10 @@ locale configuration file, and re-comment the locale in `/etc/locale.gen`
 then run `locale-gen` again (apt/pacman). Installed language packages can
 stay; they only add data.
 
+Before the first change the plugin copies the files it may touch into
+`$ZT_PLUGIN_DATA/backup/`; a failed switch restores them automatically and
+removes files the plugin created where nothing existed before.
+
 ## Manual testing
 
 ```sh
