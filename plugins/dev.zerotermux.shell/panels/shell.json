@@ -1,0 +1,25 @@
+{
+  "kind": "form",
+  "submit": {
+    "en": "Save",
+    "zh": "保存",
+    "fr": "Enregistrer",
+    "id": "Simpan",
+    "ja": "保存",
+    "ko": "저장"
+  },
+  "fields": [
+    {
+      "key": "shell",
+      "label": {
+        "en": "New sessions start with the selected shell. Open sessions keep theirs.",
+        "zh": "新开的会话使用所选的 shell，已开的会话不变。",
+        "fr": "Les nouvelles sessions démarrent avec le shell choisi. Les sessions ouvertes gardent le leur.",
+        "id": "Sesi baru dimulai dengan shell yang dipilih. Sesi yang sudah terbuka tetap memakai shell-nya.",
+        "ja": "新しいセッションは選んだシェルで始まります。開いているセッションはそのままです。",
+        "ko": "새 세션은 선택한 셸로 시작합니다. 열려 있는 세션은 그대로입니다."
+      },
+      "type": "choice"
+    }
+  ]
+}
