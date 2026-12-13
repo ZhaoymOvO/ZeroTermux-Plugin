@@ -21,14 +21,21 @@ function reg_label(r) {
     return r
 }
 
-BEGIN { items = "" }
+BEGIN { items = ""; rec_marked = 0 }
 
 {
     sms=$3; idx=$4; id=$5; reg=$6; st=$7; line=$8
     split(line, pf, "|")
     title = (is_zh == 1 && pf[4] != "") ? pf[4] : pf[3]
     rl = reg_label(reg)
-    if (st == "group") subtxt = sub_grp
+    if (st == "group") {
+        if (!rec_marked && reg == ureg) {
+            subtxt = sub_grp_rec
+            rec_marked = 1
+        } else {
+            subtxt = sub_grp
+        }
+    }
     else if (st == "official") subtxt = rl " · " sub_off
     else if (st == "ok") subtxt = rl " · " lat_pre sms " ms"
     else if (st == "fail") subtxt = sub_fail

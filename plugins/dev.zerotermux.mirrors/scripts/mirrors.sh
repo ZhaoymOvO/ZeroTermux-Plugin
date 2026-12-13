@@ -16,6 +16,16 @@ _pick_official_default() {
 
 _pick_group_sub() {
     zt_pick \
+        en='Auto-rotate' \
+        zh='自动轮换' \
+        fr='Rotation auto' \
+        id='Rotasi otomatis' \
+        ja='自動ローテーション' \
+        ko='자동 순환'
+}
+
+_pick_group_rec_sub() {
+    zt_pick \
         en='Auto-rotate · Recommended' \
         zh='自动轮换 · 推荐' \
         fr='Rotation auto · Recommandé' \
@@ -86,6 +96,7 @@ build_sorted_items() {
     _bsi_r_ru=$(region_name russia)
     _bsi_r_all=$(region_name all)
     _bsi_sub_grp=$(_pick_group_sub)
+    _bsi_sub_grp_rec=$(_pick_group_rec_sub)
     _bsi_sub_off=$(_pick_official_default)
     _bsi_sub_fail=$(_pick_unreachable)
 
@@ -121,7 +132,9 @@ build_sorted_items() {
         -v r_cn="$_bsi_r_cn" \
         -v r_ru="$_bsi_r_ru" \
         -v r_all="$_bsi_r_all" \
+        -v ureg="$_bsi_ureg" \
         -v sub_grp="$_bsi_sub_grp" \
+        -v sub_grp_rec="$_bsi_sub_grp_rec" \
         -v sub_off="$_bsi_sub_off" \
         -v sub_fail="$_bsi_sub_fail" \
         -v snap_file="$_bsi_snap.tmp" \

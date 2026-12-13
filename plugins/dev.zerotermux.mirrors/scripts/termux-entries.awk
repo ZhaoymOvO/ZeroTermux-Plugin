@@ -18,9 +18,9 @@ BEGIN {
 }
 
 function map_region(g) {
-    if (g == "north_america") return "north-america"
-    if (g == "south_america") return "south-america"
-    if (g == "china" || g == "chinese_mainland" || g == "russia") return "asia"
+    if (g == "north_america" || g == "north-america") return "north-america"
+    if (g == "south_america" || g == "south-america" || g == "latin_america" || g == "latin-america") return "south-america"
+    if (g == "china" || g == "chinese_mainland" || g == "russia" || g == "east_asia" || g == "east-asia" || g == "southeast_asia" || g == "southeast-asia" || g == "south_asia" || g == "south-asia" || g == "west_asia" || g == "west-asia" || g == "middle_east" || g == "middle-east" || g == "central_asia" || g == "central-asia") return "asia"
     if (g == "all") return "global"
     return g
 }

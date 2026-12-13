@@ -688,18 +688,130 @@ termux_zh_label() {
     esac
 }
 
-# termux_group_labels <group>: prints "<en_label>|<zh_label>" for a mirror group.
-termux_group_labels() {
+# termux_group_name <group>: localized display name for a Termux mirror group.
+termux_group_name() {
     case $1 in
-        all) printf 'All mirrors group|全部镜像组' ;;
-        asia) printf 'Asia mirror group|亚洲镜像组' ;;
-        china|chinese_mainland) printf 'China mirror group|中国大陆镜像组' ;;
-        europe) printf 'Europe mirror group|欧洲镜像组' ;;
-        north_america|north-america) printf 'North America mirror group|北美洲镜像组' ;;
-        south_america|south-america) printf 'South America mirror group|南美洲镜像组' ;;
-        oceania) printf 'Oceania mirror group|大洋洲镜像组' ;;
-        russia) printf 'Russia mirror group|俄罗斯镜像组' ;;
-        *) printf '%s mirror group|%s 镜像组' "$1" "$1" ;;
+        all)
+            zt_pick \
+                en='All mirrors group' \
+                zh='全部镜像组' \
+                fr='Groupe tous les miroirs' \
+                id='Grup semua cermin' \
+                ja='すべてのミラーグループ' \
+                ko='전체 미러 그룹' ;;
+        asia)
+            zt_pick \
+                en='Asia mirror group' \
+                zh='亚洲镜像组' \
+                fr='Groupe de miroirs Asie' \
+                id='Grup cermin Asia' \
+                ja='アジアミラーグループ' \
+                ko='아시아 미러 그룹' ;;
+        china|chinese_mainland)
+            zt_pick \
+                en='China mirror group' \
+                zh='中国大陆镜像组' \
+                fr='Groupe de miroirs Chine' \
+                id='Grup cermin Tiongkok' \
+                ja='中国ミラーグループ' \
+                ko='중국 미러 그룹' ;;
+        east_asia|east-asia)
+            zt_pick \
+                en='East Asia mirror group' \
+                zh='东亚镜像组' \
+                fr='Groupe de miroirs Asie de l’Est' \
+                id='Grup cermin Asia Timur' \
+                ja='東アジアミラーグループ' \
+                ko='동아시아 미러 그룹' ;;
+        southeast_asia|southeast-asia)
+            zt_pick \
+                en='Southeast Asia mirror group' \
+                zh='东南亚镜像组' \
+                fr='Groupe de miroirs Asie du Sud-Est' \
+                id='Grup cermin Asia Tenggara' \
+                ja='東南アジアミラーグループ' \
+                ko='동남아시아 미러 그룹' ;;
+        south_asia|south-asia)
+            zt_pick \
+                en='South Asia mirror group' \
+                zh='南亚镜像组' \
+                fr='Groupe de miroirs Asie du Sud' \
+                id='Grup cermin Asia Selatan' \
+                ja='南アジアミラーグループ' \
+                ko='남아시아 미러 그룹' ;;
+        west_asia|west-asia|middle_east|middle-east)
+            zt_pick \
+                en='West Asia mirror group' \
+                zh='西亚镜像组' \
+                fr='Groupe de miroirs Asie de l’Ouest' \
+                id='Grup cermin Asia Barat' \
+                ja='西アジアミラーグループ' \
+                ko='서아시아 미러 그룹' ;;
+        central_asia|central-asia)
+            zt_pick \
+                en='Central Asia mirror group' \
+                zh='中亚镜像组' \
+                fr='Groupe de miroirs Asie centrale' \
+                id='Grup cermin Asia Tengah' \
+                ja='中央アジアミラーグループ' \
+                ko='중앙아시아 미러 그룹' ;;
+        europe)
+            zt_pick \
+                en='Europe mirror group' \
+                zh='欧洲镜像组' \
+                fr='Groupe de miroirs Europe' \
+                id='Grup cermin Eropa' \
+                ja='ヨーロッパミラーグループ' \
+                ko='유럽 미러 그룹' ;;
+        north_america|north-america)
+            zt_pick \
+                en='North America mirror group' \
+                zh='北美洲镜像组' \
+                fr='Groupe de miroirs Amérique du Nord' \
+                id='Grup cermin Amerika Utara' \
+                ja='北米ミラーグループ' \
+                ko='북미 미러 그룹' ;;
+        south_america|south-america|latin_america|latin-america)
+            zt_pick \
+                en='South America mirror group' \
+                zh='南美洲镜像组' \
+                fr='Groupe de miroirs Amérique du Sud' \
+                id='Grup cermin Amerika Selatan' \
+                ja='南米ミラーグループ' \
+                ko='남미 미러 그룹' ;;
+        oceania)
+            zt_pick \
+                en='Oceania mirror group' \
+                zh='大洋洲镜像组' \
+                fr='Groupe de miroirs Océanie' \
+                id='Grup cermin Oseania' \
+                ja='オセアニアミラーグループ' \
+                ko='오세아니아 미러 그룹' ;;
+        africa)
+            zt_pick \
+                en='Africa mirror group' \
+                zh='非洲镜像组' \
+                fr='Groupe de miroirs Afrique' \
+                id='Grup cermin Afrika' \
+                ja='アフリカミラーグループ' \
+                ko='아프리카 미러 그룹' ;;
+        russia)
+            zt_pick \
+                en='Russia mirror group' \
+                zh='俄罗斯镜像组' \
+                fr='Groupe de miroirs Russie' \
+                id='Grup cermin Rusia' \
+                ja='ロシアミラーグループ' \
+                ko='러시아 미러 그룹' ;;
+        *)
+            _tgn_clean=$(printf '%s' "$1" | tr '_-' '  ')
+            zt_pick \
+                en="$_tgn_clean mirror group" \
+                zh="${_tgn_clean}镜像组" \
+                fr="Groupe de miroirs $_tgn_clean" \
+                id="Grup cermin $_tgn_clean" \
+                ja="${_tgn_clean}ミラーグループ" \
+                ko="${_tgn_clean} 미러 그룹" ;;
     esac
 }
 
@@ -710,17 +822,15 @@ termux_entries() {
     for _te_g in "$_te_root"/*; do
         [ -d "$_te_g" ] || continue
         _te_gname=${_te_g##*/}
-        _te_gl=$(termux_group_labels "$_te_gname")
-        _te_gen=${_te_gl%%|*}
-        _te_gzh=${_te_gl#*|}
+        _te_glabel=$(termux_group_name "$_te_gname")
         _te_greg=$_te_gname
         case $_te_gname in
             north_america) _te_greg='north-america' ;;
-            south_america) _te_greg='south-america' ;;
-            china|chinese_mainland|russia) _te_greg='asia' ;;
+            south_america|latin_america|latin-america) _te_greg='south-america' ;;
+            china|chinese_mainland|russia|east_asia|east-asia|southeast_asia|southeast-asia|south_asia|south-asia|west_asia|west-asia|middle_east|middle-east|central_asia|central-asia) _te_greg='asia' ;;
             all) _te_greg='global' ;;
         esac
-        printf '%s|%s|%s|%s|group=1\n' "$_te_gname" "$_te_greg" "$_te_gen" "$_te_gzh"
+        printf '%s|%s|%s|%s|group=1\n' "$_te_gname" "$_te_greg" "$_te_glabel" "$_te_glabel"
     done
     awk -f "$ZT_PLUGIN_DIR/scripts/termux-entries.awk" \
         "$_te_root/default" "$_te_root"/*/* 2>/dev/null
