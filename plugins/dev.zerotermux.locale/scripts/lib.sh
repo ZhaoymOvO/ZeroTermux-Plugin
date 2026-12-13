@@ -9,7 +9,7 @@ BACKUP_DIR="$ZT_PLUGIN_DATA/backup"
 
 # Every file apply_locale may create or rewrite; plugin_backup skips the ones
 # that do not exist yet and restore_state removes the ones backup never saw.
-LOCALE_TARGETS="/etc/locale.gen /etc/locale.conf /etc/default/locale /etc/sysconfig/language $PROFILE_SNIPPET"
+LOCALE_TARGETS="/etc/locale.gen /etc/locale.conf /etc/default/locale /etc/default/libc-locales /etc/sysconfig/language $PROFILE_SNIPPET"
 
 # Prints the package manager family for this environment: apt, dnf, pacman,
 # zypper, xbps or apk. The manifest's environments list already limits the
@@ -241,6 +241,19 @@ apply_locale() {
                 ja='glibc-locales パッケージをインストール中…' \
                 ko='glibc-locales 패키지를 설치하는 중…')"
             pm xbps-install -Sy glibc-locales || return 1
+            zt_progress 0.5
+            zt_status "$(zt_pick \
+                en='Generating the locale…' \
+                zh='正在生成语言环境……' \
+                fr='Génération de la locale…' \
+                id='Membuat lokal…' \
+                ja='ロケールを生成中…' \
+                ko='로케일을 생성하는 중…')"
+            # Void's glibc-locales only ships the locale sources; the archive
+            # is rebuilt from the uncommented entries of
+            # /etc/default/libc-locales when the package is reconfigured.
+            locale_gen_enable "$_al_loc" /etc/default/libc-locales || return 1
+            pm xbps-reconfigure -f glibc-locales || return 1
             ;;
         apk)
             zt_status "$(zt_pick \

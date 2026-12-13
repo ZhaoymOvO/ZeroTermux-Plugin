@@ -39,7 +39,7 @@ locale name glibc knows.
 | dnf | Fedora, Rocky Linux, openEuler | installs `glibc-langpack-<suffix>`, writes `LANG=` to `/etc/locale.conf` |
 | pacman | Arch Linux, Arch Linux ARM | uncomments the locale in `/etc/locale.gen`, runs `locale-gen`, writes `LANG=` to `/etc/locale.conf` |
 | zypper | openSUSE | installs `glibc-locale`, writes `LANG=` to `/etc/sysconfig/language` and `/etc/locale.conf` |
-| xbps | Void Linux | installs `glibc-locales`, writes `LANG=` to `/etc/locale.conf` |
+| xbps | Void Linux | installs `glibc-locales`, enables the locale in `/etc/default/libc-locales`, runs `xbps-reconfigure -f glibc-locales` to rebuild the locale archive, writes `LANG=` to `/etc/locale.conf` |
 | apk | Alpine Linux | installs `musl-locales`, writes `LANG=` to `/etc/locale.conf` |
 
 On every distribution the plugin also writes
@@ -59,6 +59,7 @@ sessions regardless of the distribution's own locale plumbing.
 ## Files changed
 
 - `/etc/locale.gen` (apt, pacman) — the chosen locale uncommented
+- `/etc/default/libc-locales` (Void Linux) — the chosen locale uncommented
 - `/etc/locale.conf`, `/etc/default/locale` — `LANG=<locale>`
 - `/etc/sysconfig/language` (openSUSE) — `LANG=<locale>`
 - `/etc/profile.d/zerotermux-locale.sh` — `export LANG=<locale>`
