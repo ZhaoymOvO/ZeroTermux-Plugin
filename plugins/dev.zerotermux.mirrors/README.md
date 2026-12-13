@@ -70,7 +70,7 @@ file header records its source and fetch date (all lists fetched
 | `arch.txt` | https://archlinuxarm.org/mirrors/ plus verified `/archlinuxarm` carriers |
 | `fedora.txt` | https://mirrors.fedoraproject.org metalink (`repo=fedora-45`, `arch=aarch64`, per-country queries) |
 | `rocky.txt` | https://mirrors.rockylinux.org/mirrorlist (`arch=aarch64`, `repo=BaseOS-10.3`, per-country queries) |
-| `opensuse.txt` | https://download.opensuse.org mirror list |
+| `opensuse.txt` | https://download-repositories.opensuse.org mirror lists for `/ports/aarch64/tumbleweed`; only mirrors verified to serve the aarch64 ports repositories |
 | `openeuler.txt` | https://openeuler.org/api/mirrors/?mirrorstats=true (enabled https mirrors only) |
 | `void.txt` | https://xmirror.voidlinux.org |
 
@@ -79,6 +79,9 @@ Notes on specific lists:
 - `ubuntu.txt`: the official Ubuntu ports list is heavily China-based
   and the Launchpad mirror API was unreachable at fetch time, so the
   file keeps only mirrors verified to serve `/ubuntu-ports` over https.
+- `opensuse.txt`: openSUSE on aarch64 uses the ports repositories,
+  which only some mirrors carry; the file keeps only mirrors verified
+  to serve `/ports/aarch64` over https.
 - `openeuler.txt`: the official list is also China-heavy; China entries
   are capped so they do not exceed the average of the other regions.
 - `arch.txt`: the official Arch Linux ARM list contains only geo
