@@ -66,6 +66,27 @@ _pick_progress_msg() {
         ko="측정됨 $_ppm_done / $_ppm_total"
 }
 
+_pick_done_msg() {
+    _pdm_total=$1
+    if [ "$_pdm_total" -eq 1 ]; then
+        zt_pick \
+            en='Measured 1 mirror' \
+            zh='已测完 1 个镜像' \
+            fr='1 miroir mesuré' \
+            id='1 cermin selesai diukur' \
+            ja='1 件のミラーを測定しました' \
+            ko='미러 1개 측정 완료'
+    else
+        zt_pick \
+            en="Measured $_pdm_total mirrors" \
+            zh="已测完 $_pdm_total 个镜像" \
+            fr="$_pdm_total miroirs mesurés" \
+            id="$_pdm_total cermin selesai diukur" \
+            ja="$_pdm_total 件のミラーを測定しました" \
+            ko="미러 ${_pdm_total}개 측정 완료"
+    fi
+}
+
 _pick_custom_unset() {
     zt_pick \
         en='Custom or unset' \
@@ -143,12 +164,46 @@ build_sorted_items() {
     mv "$_bsi_snap.tmp" "$_bsi_snap"
 }
 
+# Waits for running probes, merges completed results into state, and pushes UI update.
+# Usage: flush_probe_batch <state> <snap> <items_out> <tmp_dir> <cur> <ureg> <total> [final]
+flush_probe_batch() {
+    _fpb_state=$1 _fpb_snap=$2 _fpb_out=$3 _fpb_tmp=$4
+    _fpb_cur=$5 _fpb_ureg=$6 _fpb_total=$7 _fpb_final=${8:-0}
+    wait 2>/dev/null
+    _fpb_new="$_fpb_tmp/state.new"
+    : > "$_fpb_new"
+    _fpb_measured=0
+    while IFS='	' read -r _s_idx _s_id _s_reg _s_st _s_ms _s_line; do
+        if [ -f "$_fpb_tmp/p.$_s_idx" ]; then
+            read -r _p_st _p_ms < "$_fpb_tmp/p.$_s_idx"
+            _fpb_measured=$(expr "$_fpb_measured" + 1)
+            printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
+                "$_s_idx" "$_s_id" "$_s_reg" "$_p_st" "$_p_ms" "$_s_line" >> "$_fpb_new"
+        else
+            printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
+                "$_s_idx" "$_s_id" "$_s_reg" "$_s_st" "$_s_ms" "$_s_line" >> "$_fpb_new"
+        fi
+    done < "$_fpb_state"
+    mv "$_fpb_new" "$_fpb_state"
+    [ -f "$ZT_PLUGIN_DATA/current_${ZT_ENV_ID}" ] && _fpb_cur=$(cat "$ZT_PLUGIN_DATA/current_${ZT_ENV_ID}")
+    build_sorted_items "$_fpb_state" "$_fpb_snap" "$_fpb_out" "$_fpb_cur" "$_fpb_ureg"
+    _fpb_items=$(cat "$_fpb_out")
+    if [ "$_fpb_final" -eq 1 ] || [ "$_fpb_measured" -ge "$_fpb_total" ]; then
+        _fpb_msg=$(_pick_done_msg "$_fpb_total")
+        _FPB_SENT_DONE=1
+    else
+        _fpb_msg=$(_pick_progress_msg "$_fpb_measured" "$_fpb_total")
+    fi
+    printf '{"ui":{"items":[%s],"message":%s}}\n' \
+        "$_fpb_items" "$(zt_json_string "$_fpb_msg")"
+}
+
 case $ZT_KIND in
     ui.load)
         cat >/dev/null
         detect_family || { zt_fail "$(pick_unsupported)"; exit 0; }
         mkdir -p "$ZT_PLUGIN_DATA" 2>/dev/null || true
-        [ "$MIR_FAMILY" = termux ] && { MM_PARALLEL=16; MM_TIMEOUT=5; }
+        [ "$MIR_FAMILY" = termux ] && { MM_PARALLEL=24; MM_TIMEOUT=4; }
 
         _cur=$(current_entry)
         printf '%s\n' "$_cur" > "$ZT_PLUGIN_DATA/current_${ZT_ENV_ID}" 2>/dev/null || true
@@ -204,14 +259,15 @@ case $ZT_KIND in
         printf '{"ok":true,"values":{"current":%s},"items":[%s]%s}\n' \
             "$(zt_json_string "$_cur_label")" "$_items" "$_msg_part"
 
-        # Count total measurable probes.
-        _total=$(awk -F'\t' '$4 == "pending" { c++ } END { print c+0 }' "$_state")
+        # Probe in sorted region order so the user's local mirrors appear first.
+        _probes="$_mm_tmp/probes"
+        awk -F'\t' '$4 == "pending" { print }' "$_snap" > "$_probes"
+        _total=$(wc -l < "$_probes" | tr -d ' ')
+        _FPB_SENT_DONE=0
         if [ "$_total" -gt 0 ]; then
-            _measured=0
             _batch=0
             _par=${MM_PARALLEL:-12}
             while IFS='	' read -r _idx _id _reg _st _ms _line; do
-                [ "$_st" = pending ] || continue
                 _probe=$(probe_one "$_line") || continue
                 (
                     _res=$(measure_url_ms "$_probe")
@@ -223,56 +279,13 @@ case $ZT_KIND in
                 ) &
                 _batch=$(expr "$_batch" + 1)
                 if [ "$_batch" -ge "$_par" ]; then
-                    wait 2>/dev/null
                     _batch=0
-                    # Merge completed probes into $_state
-                    _new_state="$_mm_tmp/state.new"
-                    : > "$_new_state"
-                    _measured=0
-                    while IFS='	' read -r _s_idx _s_id _s_reg _s_st _s_ms _s_line; do
-                        if [ -f "$_mm_tmp/p.$_s_idx" ]; then
-                            read -r _p_st _p_ms < "$_mm_tmp/p.$_s_idx"
-                            _measured=$(expr "$_measured" + 1)
-                            printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
-                                "$_s_idx" "$_s_id" "$_s_reg" "$_p_st" "$_p_ms" "$_s_line" >> "$_new_state"
-                        else
-                            printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
-                                "$_s_idx" "$_s_id" "$_s_reg" "$_s_st" "$_s_ms" "$_s_line" >> "$_new_state"
-                        fi
-                    done < "$_state"
-                    mv "$_new_state" "$_state"
-                    [ -f "$ZT_PLUGIN_DATA/current_${ZT_ENV_ID}" ] && _cur=$(cat "$ZT_PLUGIN_DATA/current_${ZT_ENV_ID}")
-                    build_sorted_items "$_state" "$_snap" "$_items_out" "$_cur" "$_ureg"
-                    _items=$(cat "$_items_out")
-                    _pmsg=$(_pick_progress_msg "$_measured" "$_total")
-                    printf '{"ui":{"items":[%s],"message":%s}}\n' \
-                        "$_items" "$(zt_json_string "$_pmsg")"
+                    flush_probe_batch "$_state" "$_snap" "$_items_out" "$_mm_tmp" "$_cur" "$_ureg" "$_total" 0
                 fi
-            done < "$_state"
+            done < "$_probes"
 
-            if [ "$_batch" -gt 0 ]; then
-                wait 2>/dev/null
-                _new_state="$_mm_tmp/state.new"
-                : > "$_new_state"
-                _measured=0
-                while IFS='	' read -r _s_idx _s_id _s_reg _s_st _s_ms _s_line; do
-                    if [ -f "$_mm_tmp/p.$_s_idx" ]; then
-                        read -r _p_st _p_ms < "$_mm_tmp/p.$_s_idx"
-                        _measured=$(expr "$_measured" + 1)
-                        printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
-                            "$_s_idx" "$_s_id" "$_s_reg" "$_p_st" "$_p_ms" "$_s_line" >> "$_new_state"
-                    else
-                        printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
-                            "$_s_idx" "$_s_id" "$_s_reg" "$_s_st" "$_s_ms" "$_s_line" >> "$_new_state"
-                    fi
-                done < "$_state"
-                mv "$_new_state" "$_state"
-                [ -f "$ZT_PLUGIN_DATA/current_${ZT_ENV_ID}" ] && _cur=$(cat "$ZT_PLUGIN_DATA/current_${ZT_ENV_ID}")
-                build_sorted_items "$_state" "$_snap" "$_items_out" "$_cur" "$_ureg"
-                _items=$(cat "$_items_out")
-                _pmsg=$(_pick_progress_msg "$_measured" "$_total")
-                printf '{"ui":{"items":[%s],"message":%s}}\n' \
-                    "$_items" "$(zt_json_string "$_pmsg")"
+            if [ "$_batch" -gt 0 ] || [ "$_FPB_SENT_DONE" -eq 0 ]; then
+                flush_probe_batch "$_state" "$_snap" "$_items_out" "$_mm_tmp" "$_cur" "$_ureg" "$_total" 1
             fi
         fi
         printf '1\n' > "$_done_flag"

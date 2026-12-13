@@ -23,7 +23,7 @@ environment's package configuration to the mirror you pick.
 - The environment details page shows the localized current mirror name in
   an info row.
 - The measurement sends one HTTP request per mirror (8 seconds timeout,
-  5 seconds on Termux); unreachable mirrors remain selectable.
+  4 seconds on Termux); unreachable mirrors remain selectable.
 
 ## Mirror list
 
