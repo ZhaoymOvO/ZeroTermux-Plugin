@@ -11,6 +11,8 @@ detect_family() {
         *" debian "*|*" ubuntu "*) MIR_FAMILY=apt ;;
         *" alpine "*) MIR_FAMILY=apk ;;
         *" arch "*) MIR_FAMILY=pacman ;;
+        # rocky before fedora: Rocky's ID_LIKE contains "fedora".
+        *" rocky "*) MIR_FAMILY=rocky ;;
         *" fedora "*) MIR_FAMILY=fedora ;;
         *" openeuler "*) MIR_FAMILY=openeuler ;;
         *" opensuse "*) MIR_FAMILY=opensuse ;;
@@ -65,6 +67,12 @@ current_entry() {
         fedora)
             _ce_b=$(current_baseurl $(repo_files_yum)) || {
                 fedora_has_metalink && printf 'official'
+                return 0
+            }
+            entry_for_root "$_ce_b" root ;;
+        rocky)
+            _ce_b=$(current_baseurl $(repo_files_yum)) || {
+                rocky_has_mirrorlist && printf 'official'
                 return 0
             }
             entry_for_root "$_ce_b" root ;;
