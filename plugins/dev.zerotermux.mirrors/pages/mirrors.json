@@ -1,0 +1,54 @@
+{
+  "components": [
+    {
+      "type": "info",
+      "id": "current",
+      "label": {
+        "en": "Current mirror",
+        "zh": "当前镜像",
+        "fr": "Miroir actuel",
+        "id": "Cermin saat ini",
+        "ja": "現在のミラー",
+        "ko": "현재 미러"
+      }
+    },
+    {
+      "type": "buttons",
+      "id": "fastest",
+      "buttons": [
+        {
+          "label": {
+            "en": "Use fastest mirror",
+            "zh": "使用最快的镜像",
+            "fr": "Utiliser le miroir le plus rapide",
+            "id": "Gunakan cermin tercepat",
+            "ja": "最速のミラーを使用",
+            "ko": "가장 빠른 미러 사용"
+          },
+          "icon": "speed",
+          "action": {
+            "type": "submit"
+          }
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "id": "mirrors",
+      "action": {
+        "type": "confirm",
+        "text": {
+          "en": "Switch to {title}?",
+          "zh": "切换到 {title}？",
+          "fr": "Basculer vers {title} ?",
+          "id": "Beralih ke {title}?",
+          "ja": "{title} に切り替えますか？",
+          "ko": "{title}(으)로 전환할까요?"
+        },
+        "action": {
+          "type": "submit"
+        }
+      }
+    }
+  ]
+}

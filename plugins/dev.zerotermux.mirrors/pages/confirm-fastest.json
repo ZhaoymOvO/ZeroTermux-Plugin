@@ -1,0 +1,50 @@
+{
+  "components": [
+    {
+      "type": "info",
+      "id": "prompt",
+      "label": {
+        "en": "Selected mirror",
+        "zh": "已选镜像",
+        "fr": "Miroir sélectionné",
+        "id": "Cermin terpilih",
+        "ja": "選択されたミラー",
+        "ko": "선택된 미러"
+      }
+    },
+    {
+      "type": "buttons",
+      "id": "confirm",
+      "buttons": [
+        {
+          "label": {
+            "en": "Switch",
+            "zh": "切换",
+            "fr": "Basculer",
+            "id": "Beralih",
+            "ja": "切り替え",
+            "ko": "전환"
+          },
+          "icon": "check",
+          "action": {
+            "type": "submit"
+          }
+        },
+        {
+          "label": {
+            "en": "Cancel",
+            "zh": "取消",
+            "fr": "Annuler",
+            "id": "Batal",
+            "ja": "キャンセル",
+            "ko": "취소"
+          },
+          "action": {
+            "type": "page",
+            "page": "mirrors"
+          }
+        }
+      ]
+    }
+  ]
+}

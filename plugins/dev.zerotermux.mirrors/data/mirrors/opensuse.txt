@@ -1,24 +1,24 @@
-# openSUSE mirrors. id|region|label|root=<mirror opensuse root>;
+# openSUSE mirrors. id|region|label|zh_label|root=<mirror opensuse root>;
 # swapped for download.opensuse.org inside baseurl=/gpgkey= lines of zypp
 # repo files; the /ports/aarch64/... path is kept.
 #
 # Source: https://download-repositories.opensuse.org mirror lists for
 # /ports/aarch64/tumbleweed fetched 2026-12-13; only https mirrors verified
 # to serve the aarch64 ports repositories.
-download.opensuse.org|global|openSUSE official|root=https://download.opensuse.org
-mirrors.tuna.tsinghua.edu.cn|asia|Tsinghua TUNA|root=https://mirrors.tuna.tsinghua.edu.cn/opensuse
-mirrors.bfsu.edu.cn|asia|BFSU|root=https://mirrors.bfsu.edu.cn/opensuse
-mirrors.nju.edu.cn|asia|Nanjing University|root=https://mirrors.nju.edu.cn/opensuse
-ftp.sjtu.edu.cn|asia|SJTU|root=https://ftp.sjtu.edu.cn/opensuse
-ftp.gwdg.de|europe|GWDG|root=https://ftp.gwdg.de/pub/opensuse
-mirror.stadtwerke-soest.de|europe|Stadtwerke Soest|root=https://mirror.stadtwerke-soest.de/opensuse
-opensuse.mirror.liteserver.nl|europe|Liteserver|root=https://opensuse.mirror.liteserver.nl
-opensuse.ip-connect.info|europe|IP-Connect|root=https://opensuse.ip-connect.info
-opensuse.mirror.liquidtelecom.com|africa|Liquid Telecom Kenya|root=https://opensuse.mirror.liquidtelecom.com
-mirror.fcix.net|north-america|FCIX|root=https://mirror.fcix.net/opensuse
-mirror.latigo.net|north-america|Latigo|root=https://mirror.latigo.net/opensuse/opensuse
-mirror.math.princeton.edu|north-america|Princeton|root=https://mirror.math.princeton.edu/pub/opensuse-full/opensuse
-mirrors.rit.edu|north-america|RIT|root=https://mirrors.rit.edu/opensuse
-slc-mirror.opensuse.org|north-america|SLC openSUSE|root=https://slc-mirror.opensuse.org
-ftp.ussg.iu.edu|north-america|IU|root=https://ftp.ussg.iu.edu/linux/opensuse/opensuse
-opensuse.c3sl.ufpr.br|south-america|UFPel Brazil|root=https://opensuse.c3sl.ufpr.br
+download.opensuse.org|global|openSUSE official|openSUSE 官方源|root=https://download.opensuse.org
+mirrors.tuna.tsinghua.edu.cn|asia|Tsinghua TUNA|清华大学 TUNA|root=https://mirrors.tuna.tsinghua.edu.cn/opensuse
+mirrors.bfsu.edu.cn|asia|BFSU|北京外国语大学|root=https://mirrors.bfsu.edu.cn/opensuse
+mirrors.nju.edu.cn|asia|Nanjing University|南京大学|root=https://mirrors.nju.edu.cn/opensuse
+ftp.sjtu.edu.cn|asia|SJTU|上海交通大学|root=https://ftp.sjtu.edu.cn/opensuse
+ftp.gwdg.de|europe|GWDG||root=https://ftp.gwdg.de/pub/opensuse
+mirror.stadtwerke-soest.de|europe|Stadtwerke Soest||root=https://mirror.stadtwerke-soest.de/opensuse
+opensuse.mirror.liteserver.nl|europe|Liteserver||root=https://opensuse.mirror.liteserver.nl
+opensuse.ip-connect.info|europe|IP-Connect||root=https://opensuse.ip-connect.info
+opensuse.mirror.liquidtelecom.com|africa|Liquid Telecom Kenya||root=https://opensuse.mirror.liquidtelecom.com
+mirror.fcix.net|north-america|FCIX||root=https://mirror.fcix.net/opensuse
+mirror.latigo.net|north-america|Latigo||root=https://mirror.latigo.net/opensuse/opensuse
+mirror.math.princeton.edu|north-america|Princeton||root=https://mirror.math.princeton.edu/pub/opensuse-full/opensuse
+mirrors.rit.edu|north-america|RIT||root=https://mirrors.rit.edu/opensuse
+slc-mirror.opensuse.org|north-america|SLC openSUSE||root=https://slc-mirror.opensuse.org
+ftp.ussg.iu.edu|north-america|IU||root=https://ftp.ussg.iu.edu/linux/opensuse/opensuse
+opensuse.c3sl.ufpr.br|south-america|UFPel Brazil||root=https://opensuse.c3sl.ufpr.br

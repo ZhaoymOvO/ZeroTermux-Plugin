@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "id": "dev.zerotermux.mirrors",
-  "version": "1.1.3",
+  "version": "1.2.0",
   "minAppVersion": 1,
   "name": {
     "en": "Package mirrors",
@@ -52,7 +52,7 @@
         "panel": "mirrors"
       }
     ],
-    "panels": [
+    "pages": [
       {
         "id": "mirrors",
         "title": {
@@ -63,8 +63,21 @@
           "ja": "パッケージミラー",
           "ko": "패키지 미러"
         },
-        "schema": "panels/mirrors.json",
+        "file": "pages/mirrors.json",
         "script": "scripts/mirrors.sh"
+      },
+      {
+        "id": "confirm-fastest",
+        "title": {
+          "en": "Confirm mirror switch",
+          "zh": "确认切换镜像",
+          "fr": "Confirmer le changement de miroir",
+          "id": "Konfirmasi pengalihan cermin",
+          "ja": "ミラーの切り替えを確認",
+          "ko": "미러 전환 확인"
+        },
+        "file": "pages/confirm-fastest.json",
+        "script": "scripts/confirm-fastest.sh"
       }
     ],
     "infoRows": [

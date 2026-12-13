@@ -6,24 +6,31 @@ environment's package configuration to the mirror you pick.
 
 ## What it does
 
-- Environment details → Plugins → **Package mirrors** opens a list of
-  mirrors sorted by measured response time. The mirror the environment
-  currently uses is preselected.
+- Environment details → Plugins → **Package mirrors** opens a page showing
+  the current mirror, a **Use fastest mirror** button and the mirror list.
+  The list opens immediately sorted by your region (inferred from locale
+  and timezone), then streams measured latencies in batches and re-sorts
+  within each region. Unreachable mirrors are marked unreachable and
+  placed at the bottom.
+- Tap **Use fastest mirror** to switch to the lowest-latency reachable
+  mirror after confirmation, or tap any row in the list and confirm.
+- On Termux, official mirror groups (auto-rotating, recommended) appear
+  at the top alongside individual mirrors.
 - After you confirm, the plugin rewrites the distribution's package
   configuration, then refreshes the package index in the background and
   reports progress. The new mirror takes effect immediately for package
   operations.
-- The environment details page shows the current mirror in an info row.
+- The environment details page shows the localized current mirror name in
+  an info row.
 - The measurement sends one HTTP request per mirror (8 seconds timeout,
-  at most a dozen in parallel); unreachable mirrors are listed last and
-  still selectable.
+  5 seconds on Termux); unreachable mirrors remain selectable.
 
 ## Mirror list
 
 The lists live in `data/mirrors/<os>.txt`, one mirror per line:
 
 ```
-<id>|<region>|<label>|<key>=<value> ...
+<id>|<region>|<label>|<zh_label>|<key>=<value> ...
 ```
 
 `<os>` is the os-release `ID`; environments whose `ID` has no file fall
@@ -137,7 +144,7 @@ pristine copy of every file the plugin touches. For Termux, deleting
 ## Manual testing
 
 ```sh
-export ZT_PROTOCOL=2 ZT_KIND=panel.load ZT_LOCALE=en \
+export ZT_PROTOCOL=2 ZT_KIND=ui.load ZT_LOCALE=zh-CN ZT_ENV_ID=1 \
   ZT_OS_ID=debian ZT_OS_ID_LIKE=debian ZT_OS_VERSION_ID=13 \
   ZT_RUNTIME=proot ZT_ROOT=1 \
   ZT_PLUGIN_DIR=/opt/zerotermux/plugins/dev.zerotermux.mirrors \
@@ -146,6 +153,6 @@ export ZT_PROTOCOL=2 ZT_KIND=panel.load ZT_LOCALE=en \
 sh "$ZT_PLUGIN_DIR/scripts/mirrors.sh" < /dev/null
 ```
 
-`panel.submit` additionally needs `ZT_VALUE_item=<mirror id>` (the `id`
-field of an item returned by `panel.load`); `info` uses
-`scripts/mirrors-info.sh`.
+`ui.event` additionally needs `ZT_VALUE_component=mirrors` and
+`ZT_VALUE_item=<mirror id>` (or `ZT_VALUE_component=fastest`); `info`
+uses `scripts/mirrors-info.sh`.

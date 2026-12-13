@@ -5,12 +5,13 @@
 #
 # Data files live in $ZT_PLUGIN_DIR/data/mirrors/<os>.txt, resolved by
 # $ZT_OS_ID then each word of $ZT_OS_ID_LIKE (archarm -> arch, opensuse-* ->
-# opensuse). Every line is: id|region|label|key=value ...
+# opensuse). Every line is: id|region|label|zh_label|key=value ...
 #   repo=    apt: scheme://authority swapped into deb URIs keeping their path
 #   server=  pacman mirrorlist Server template ($repo/$arch stay literal)
 #   main= community=  apk repository URLs, @V@ = release dir (v3.25)
 #   root=    URL prefix swapped for repo=/repository= config values
-#   metalink fedora pseudo-entry: restore the stock metalink configuration
+#   metalink / mirrorlist: pseudo-entry restoring stock configuration
+#   group=1  Termux official mirror group directory (auto-rotate)
 
 MIRRORS_DIR="$ZT_PLUGIN_DIR/data/mirrors"
 TERMUX_PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
@@ -42,20 +43,92 @@ mirror_entries() {
     cat "$_me_file"
 }
 
-# Prints field $2 of data line $1: 1=id 2=region 3=label, or the k=v value.
+# Prints field $2 of data line $1: 1=id 2=region 3=label 4=zh_label, or k=v.
 mirror_field() {
     case $2 in
         id) printf '%s' "$1" | cut -d'|' -f1 ;;
         region) printf '%s' "$1" | cut -d'|' -f2 ;;
         label) printf '%s' "$1" | cut -d'|' -f3 ;;
+        zh_label) printf '%s' "$1" | cut -d'|' -f4 ;;
         *)
-            _mf_rest=$(printf '%s' "$1" | cut -d'|' -f4-)
+            _mf_rest=$(printf '%s' "$1" | cut -d'|' -f5-)
             for _mf_pair in $_mf_rest; do
                 case $_mf_pair in
                     "$2"=*) printf '%s' "${_mf_pair#*=}"; return 0 ;;
                 esac
             done
             return 1 ;;
+    esac
+}
+
+# Prints the localized display name for a mirror data line.
+localized_label() {
+    _ll_en=$(mirror_field "$1" label)
+    case $ZT_LOCALE in
+        zh|zh-*)
+            _ll_zh=$(mirror_field "$1" zh_label)
+            [ -n "$_ll_zh" ] && { printf '%s' "$_ll_zh"; return 0; }
+            ;;
+    esac
+    printf '%s' "$_ll_en"
+}
+
+# Prints the localized name for a region code.
+region_name() {
+    case $1 in
+        global)
+            zt_pick en='Global' zh='全球' fr='Mondial' id='Global' ja='グローバル' ko='글로벌' ;;
+        asia)
+            zt_pick en='Asia' zh='亚洲' fr='Asie' id='Asia' ja='アジア' ko='아시아' ;;
+        europe)
+            zt_pick en='Europe' zh='欧洲' fr='Europe' id='Eropa' ja='ヨーロッパ' ko='유럽' ;;
+        north-america|north_america)
+            zt_pick en='North America' zh='北美洲' fr='Amérique du Nord' id='Amerika Utara' ja='北米' ko='북미' ;;
+        south-america|south_america)
+            zt_pick en='South America' zh='南美洲' fr='Amérique du Sud' id='Amerika Selatan' ja='南米' ko='남미' ;;
+        oceania)
+            zt_pick en='Oceania' zh='大洋洲' fr='Océanie' id='Oseania' ja='オセアニア' ko='오세아니아' ;;
+        africa)
+            zt_pick en='Africa' zh='非洲' fr='Afrique' id='Afrika' ja='アフリカ' ko='아프리카' ;;
+        china)
+            zt_pick en='China' zh='中国大陆' fr='Chine' id='Tiongkok' ja='中国' ko='중국' ;;
+        russia)
+            zt_pick en='Russia' zh='俄罗斯' fr='Russie' id='Rusia' ja='ロシア' ko='러시아' ;;
+        all)
+            zt_pick en='All mirrors' zh='全部镜像' fr='Tous les miroirs' id='Semua cermin' ja='すべてのミラー' ko='모든 미러' ;;
+        *)
+            printf '%s' "$1" ;;
+    esac
+}
+
+# Infers the user's region from ZT_LOCALE and timezone offset.
+user_region() {
+    case $ZT_LOCALE in
+        *-CN|*-TW|*-HK|*-MO|*-JP|*-KR|*-SG|*-ID|*-IN|*-VN|*-TH|*-MY|*-PH|*-RU|*-TR)
+            printf 'asia'; return 0 ;;
+        *-US|*-CA|*-MX)
+            printf 'north-america'; return 0 ;;
+        *-BR|*-AR|*-CL|*-CO|*-PE)
+            printf 'south-america'; return 0 ;;
+        *-GB|*-FR|*-DE|*-IT|*-ES|*-NL|*-PL|*-SE|*-NO|*-FI|*-DK|*-CH|*-AT|*-BE|*-PT|*-UA|*-CZ|*-RO|*-GR)
+            printf 'europe'; return 0 ;;
+        *-AU|*-NZ)
+            printf 'oceania'; return 0 ;;
+        *-ZA|*-EG|*-NG|*-KE|*-MA)
+            printf 'africa'; return 0 ;;
+    esac
+    case $ZT_LOCALE in
+        zh|zh-*|ja|ja-*|ko|ko-*|id|id-*|vi|vi-*|th|th-*)
+            printf 'asia'; return 0 ;;
+    esac
+    _ur_off=$(date +%z 2>/dev/null)
+    case $_ur_off in
+        +04*|+05*|+06*|+07*|+08*|+09*) printf 'asia' ;;
+        +10*|+11*|+12*|+13*) printf 'oceania' ;;
+        +00*|+01*|+02*|+03*|-00*|-01*) printf 'europe' ;;
+        -02*|-03*|-04*) printf 'south-america' ;;
+        -05*|-06*|-07*|-08*|-09*|-10*) printf 'north-america' ;;
+        *) printf 'global' ;;
     esac
 }
 
@@ -157,10 +230,11 @@ apt_source_files() {
 
 # probe_one <entry line>: prints the URL to measure for latency.
 probe_one() {
-    _po_rest=$(printf '%s' "$1" | cut -d'|' -f4-)
+    _po_rest=$(printf '%s' "$1" | cut -d'|' -f5-)
     _po_kv=
     for _po_pair in $_po_rest; do
         case $_po_pair in
+            group=*) return 1 ;;
             repo=*|server=*|main=*|community=*|root=*) _po_kv=$_po_pair; break ;;
             http://*|https://*) [ -z "$_po_kv" ] && _po_kv=url:$_po_pair ;;
         esac
@@ -193,42 +267,15 @@ measure_url() {
     printf '%s' "$_mu_out"
 }
 
-# measure_mirrors: emits "<latency>\t<entry line>" sorted fastest first.
-# Entries without a probe URL (fedora's metalink pseudo-entry) sort first;
-# unreachable mirrors get 999 and sort last but remain selectable.
-measure_mirrors() {
-    _mm_tmp=$(mktemp -d "${TMPDIR:-/tmp}/ztmir.XXXXXX") || return 1
-    _mm_list="$_mm_tmp/list"
-    : > "$_mm_list"
-    all_entries | while IFS= read -r _mm_line; do
-        case $_mm_line in ''|\#*) continue ;; esac
-        printf '%s\n' "$_mm_line" >> "$_mm_list"
-    done
-    _mm_n=0
-    while IFS= read -r _mm_line; do
-        _mm_probe=$(probe_one "$_mm_line") || {
-            printf '0.000 000\t%s\n' "$_mm_line"
-            continue
-        }
-        _mm_out=$(mktemp "$_mm_tmp/r.XXXXXX")
-        (
-            _mm_res=$(measure_url "$_mm_probe")
-            if [ -n "$_mm_res" ]; then
-                printf '%s\t%s\n' "$_mm_res" "$_mm_line"
-            else
-                printf '999.000 000\t%s\n' "$_mm_line"
-            fi
-        ) > "$_mm_out" &
-        # Batch throttle: wait for a full wave of MM_PARALLEL probes.
-        _mm_n=`expr "$_mm_n" + 1`
-        if [ "$_mm_n" -ge "${MM_PARALLEL:-12}" ]; then
-            wait 2>/dev/null
-            _mm_n=0
-        fi
-    done < "$_mm_list"
-    wait 2>/dev/null
-    cat "$_mm_tmp"/r.* 2>/dev/null | sort -t'	' -k1,1n
-    rm -rf "$_mm_tmp"
+# measure_url_ms <url>: prints integer milliseconds or fails.
+measure_url_ms() {
+    _mu_out=$(measure_url "$1") || return 1
+    _mu_sec=${_mu_out%% *}
+    awk -v s="$_mu_sec" 'BEGIN {
+        ms = int(s * 1000 + 0.5)
+        if (ms < 1) ms = 1
+        printf "%d", ms
+    }'
 }
 
 # ---------- current mirror ----------
@@ -598,7 +645,15 @@ termux_apply() {
     _ta_target="$TERMUX_ETC/mirrors/$1"
     [ -e "$_ta_target" ] || return 1
     ln -sfn "$_ta_target" "$TERMUX_ETC/chosen_mirrors" || return 1
-    _ta_main=$(sed -n 's/^MAIN=//p' "$_ta_target" | head -n 1 | tr -d '"')
+    _ta_file=$_ta_target
+    if [ -d "$_ta_target" ]; then
+        _ta_file=
+        for _ta_h in "$_ta_target"/*; do
+            [ -f "$_ta_h" ] && { _ta_file=$_ta_h; break; }
+        done
+        [ -n "$_ta_file" ] || return 1
+    fi
+    _ta_main=$(sed -n 's/^MAIN=//p' "$_ta_file" | head -n 1 | tr -d '"')
     [ -n "$_ta_main" ] || return 1
     _ta_main_esc=$(printf '%s' "$_ta_main" | sed 's/[&|\\]/\\&/g')
     for _ta_f in "$TERMUX_PREFIX/etc/apt/sources.list" \
@@ -610,25 +665,65 @@ termux_apply() {
     return 0
 }
 
-# termux_entries: "id|region|label|main=<url>" per mirror host file, plus the
-# built-in default entry first.
+# termux_zh_label <host>: Chinese name for well-known Termux mirror hosts.
+termux_zh_label() {
+    case $1 in
+        mirrors.tuna.tsinghua.edu.cn) printf '清华大学 TUNA' ;;
+        mirrors.ustc.edu.cn) printf '中国科学技术大学' ;;
+        mirrors.aliyun.com) printf '阿里云' ;;
+        mirrors.nju.edu.cn) printf '南京大学' ;;
+        mirrors.bfsu.edu.cn) printf '北京外国语大学' ;;
+        mirrors.pku.edu.cn) printf '北京大学' ;;
+        mirrors.sjtu.edu.cn) printf '上海交通大学' ;;
+        mirrors.zju.edu.cn) printf '浙江大学' ;;
+        mirrors.hit.edu.cn) printf '哈尔滨工业大学' ;;
+        mirrors.cqu.edu.cn) printf '重庆大学' ;;
+        mirrors.iscas.ac.cn) printf '中科院软件所' ;;
+        mirrors.sustech.edu.cn) printf '南方科技大学' ;;
+        mirrors.njupt.edu.cn) printf '南京邮电大学' ;;
+        mirrors.qlu.edu.cn) printf '齐鲁工业大学' ;;
+        mirrors.huaweicloud.com) printf '华为云' ;;
+        mirrors.cloud.tencent.com) printf '腾讯云' ;;
+        *) printf '' ;;
+    esac
+}
+
+# termux_group_labels <group>: prints "<en_label>|<zh_label>" for a mirror group.
+termux_group_labels() {
+    case $1 in
+        all) printf 'All mirrors group|全部镜像组' ;;
+        asia) printf 'Asia mirror group|亚洲镜像组' ;;
+        china|chinese_mainland) printf 'China mirror group|中国大陆镜像组' ;;
+        europe) printf 'Europe mirror group|欧洲镜像组' ;;
+        north_america|north-america) printf 'North America mirror group|北美洲镜像组' ;;
+        south_america|south-america) printf 'South America mirror group|南美洲镜像组' ;;
+        oceania) printf 'Oceania mirror group|大洋洲镜像组' ;;
+        russia) printf 'Russia mirror group|俄罗斯镜像组' ;;
+        *) printf '%s mirror group|%s 镜像组' "$1" "$1" ;;
+    esac
+}
+
+# termux_entries: "id|region|label|zh_label|..." for mirror groups, default, and host files.
 termux_entries() {
     _te_root="$TERMUX_ETC/mirrors"
     [ -d "$_te_root" ] || return 1
-    if [ -f "$_te_root/default" ]; then
-        _te_main=$(sed -n 's/^MAIN=//p' "$_te_root/default" | head -n 1 | tr -d '"')
-        printf 'default|global|Termux default|main=%s\n' "$_te_main"
-    fi
     for _te_g in "$_te_root"/*; do
         [ -d "$_te_g" ] || continue
-        _te_gname=$(basename "$_te_g")
-        for _te_h in "$_te_g"/*; do
-            [ -f "$_te_h" ] || continue
-            _te_hname=$(basename "$_te_h")
-            _te_main=$(sed -n 's/^MAIN=//p' "$_te_h" | head -n 1 | tr -d '"')
-            printf '%s|%s|%s|main=%s\n' "$_te_gname/$_te_hname" "$_te_gname" "$_te_hname" "$_te_main"
-        done
+        _te_gname=${_te_g##*/}
+        _te_gl=$(termux_group_labels "$_te_gname")
+        _te_gen=${_te_gl%%|*}
+        _te_gzh=${_te_gl#*|}
+        _te_greg=$_te_gname
+        case $_te_gname in
+            north_america) _te_greg='north-america' ;;
+            south_america) _te_greg='south-america' ;;
+            china|chinese_mainland|russia) _te_greg='asia' ;;
+            all) _te_greg='global' ;;
+        esac
+        printf '%s|%s|%s|%s|group=1\n' "$_te_gname" "$_te_greg" "$_te_gen" "$_te_gzh"
     done
+    awk -f "$ZT_PLUGIN_DIR/scripts/termux-entries.awk" \
+        "$_te_root/default" "$_te_root"/*/* 2>/dev/null
 }
 
 # ---------- refresh ----------
@@ -636,8 +731,8 @@ termux_entries() {
 # refresh_index: the distribution's index refresh; emits progress events.
 refresh_index() {
     case " $ZT_OS_ID_LIKE $ZT_OS_ID " in
-        *" termux "*) pm apt-get update ;;
-        *" debian "*|*" ubuntu "*) pm apt-get update ;;
+        *" termux "*) pm apt-get -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 update ;;
+        *" debian "*|*" ubuntu "*) pm apt-get -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 update ;;
         *" alpine "*) pm apk update ;;
         *" arch "*) pm pacman -Syy ;;
         *" fedora "*|*" rocky "*|*" openeuler "*) pm dnf makecache ;;
@@ -645,4 +740,285 @@ refresh_index() {
         *" void "*) pm xbps-install -S ;;
         *) return 1 ;;
     esac
+}
+
+# ---------- family, current mirror, switch ----------
+
+MIR_FAMILY=
+
+# Maps this environment to a mirror family.
+detect_family() {
+    case " $ZT_OS_ID_LIKE $ZT_OS_ID " in
+        *" termux "*) MIR_FAMILY=termux ;;
+        *" debian "*|*" ubuntu "*) MIR_FAMILY=apt ;;
+        *" alpine "*) MIR_FAMILY=apk ;;
+        *" arch "*) MIR_FAMILY=pacman ;;
+        # rocky before fedora: Rocky's ID_LIKE contains "fedora".
+        *" rocky "*) MIR_FAMILY=rocky ;;
+        *" fedora "*) MIR_FAMILY=fedora ;;
+        *" openeuler "*) MIR_FAMILY=openeuler ;;
+        *" opensuse "*) MIR_FAMILY=opensuse ;;
+        *" void "*) MIR_FAMILY=void ;;
+        *) return 1 ;;
+    esac
+    return 0
+}
+
+# Every debian/ubuntu/kali word in ID_LIKE + ID.
+apt_prefixes() {
+    _ap_out=
+    for _ap_w in $ZT_OS_ID_LIKE $ZT_OS_ID; do
+        case $_ap_w in
+            debian|ubuntu|kali)
+                case " $_ap_out " in *" $_ap_w "*) ;; *) _ap_out="$_ap_out $_ap_w" ;; esac ;;
+        esac
+    done
+    printf '%s' "${_ap_out# }"
+}
+
+# entry_line <id>: the all_entries line whose id field equals $1.
+entry_line() {
+    all_entries | awk -F'|' -v id="$1" '$1 == id { print; exit }'
+}
+
+# current_entry: prints the id of the currently configured mirror.
+current_entry() {
+    case $MIR_FAMILY in
+        apt)
+            _ce_h=$(current_apt_authority) || return 0
+            all_entries | while IFS= read -r _ce_line; do
+                case $_ce_line in ''|\#*) continue ;; esac
+                _ce_r=$(mirror_field "$_ce_line" repo) || continue
+                [ "$(uri_host "$_ce_r")" = "$_ce_h" ] && { printf '%s' "$(printf '%s' "$_ce_line" | cut -d'|' -f1)"; break; }
+            done ;;
+        pacman)
+            _ce_s=$(current_pacman_server) || return 0
+            all_entries | while IFS= read -r _ce_line; do
+                case $_ce_line in ''|\#*) continue ;; esac
+                [ "$(mirror_field "$_ce_line" server)" = "$_ce_s" ] && { printf '%s' "$(printf '%s' "$_ce_line" | cut -d'|' -f1)"; break; }
+            done ;;
+        apk)
+            _ce_h=$(current_alpine_authority) || return 0
+            _ce_v=$(apk_version_dir)
+            all_entries | while IFS= read -r _ce_line; do
+                case $_ce_line in ''|\#*) continue ;; esac
+                _ce_m=$(mirror_field "$_ce_line" main) || continue
+                _ce_m=$(printf '%s' "$_ce_m" | sed "s/@V@/$_ce_v/g")
+                [ "$(uri_host "$_ce_m")" = "$_ce_h" ] && { printf '%s' "$(printf '%s' "$_ce_line" | cut -d'|' -f1)"; break; }
+            done ;;
+        fedora)
+            _ce_b=$(current_baseurl $(repo_files_yum)) || {
+                fedora_has_metalink && printf 'official'
+                return 0
+            }
+            entry_for_root "$_ce_b" root ;;
+        rocky)
+            _ce_b=$(current_baseurl $(repo_files_yum)) || {
+                rocky_has_mirrorlist && printf 'official'
+                return 0
+            }
+            entry_for_root "$_ce_b" root ;;
+        opensuse)
+            _ce_b=$(current_baseurl $(repo_files_zypp)) || return 0
+            entry_for_root "$_ce_b" root ;;
+        openeuler)
+            _ce_b=$(current_baseurl $(repo_files_yum)) || return 0
+            entry_for_root "$_ce_b" root ;;
+        void)
+            _ce_u=$(current_xbps_url) || return 0
+            entry_for_root "$_ce_u" root ;;
+        termux)
+            _ce_t=$(termux_current_target) || _ce_t=''
+            if [ -n "$_ce_t" ] && [ -e "$TERMUX_ETC/mirrors/$_ce_t" ]; then
+                printf '%s' "$_ce_t"
+                return 0
+            fi
+            _ce_m=$(termux_current_main) || return 0
+            all_entries | while IFS= read -r _ce_line; do
+                case $_ce_line in ''|\#*) continue ;; esac
+                _ce_e=$(mirror_field "$_ce_line" main) || continue
+                # sources.list keeps a trailing slash the mirror file lacks.
+                [ "${_ce_e%/}" = "${_ce_m%/}" ] && { printf '%s' "$(printf '%s' "$_ce_line" | cut -d'|' -f1)"; break; }
+            done ;;
+    esac
+}
+
+# verify_current <id> <entry line>: true when config matches the choice.
+verify_current() {
+    _vc_id=$1 _vc_line=$2 _vc_root=$(mirror_field "$2" root)
+    case $MIR_FAMILY in
+        fedora|rocky)
+            case $_vc_line in
+                *metalink*|*mirrorlist*)
+                    case $MIR_FAMILY in
+                        fedora) fedora_has_metalink ;;
+                        *) rocky_has_mirrorlist ;;
+                    esac ;;
+                *) _vc_b=$(current_baseurl $(repo_files_yum))
+                   case $_vc_b in "$_vc_root"/*|"$_vc_root") return 0 ;; *) return 1 ;; esac ;;
+            esac ;;
+        *) [ "$(current_entry)" = "$_vc_id" ] ;;
+    esac
+}
+
+# apply_entry <id> <entry line>: switch the environment to this mirror.
+apply_entry() {
+    _ae_id=$1 _ae_line=$2
+    case $MIR_FAMILY in
+        apt)
+            apt_apply_authority "$(mirror_field "$_ae_line" repo)" "$(apt_prefixes)" ;;
+        pacman)
+            pacman_write_mirrorlist "$_ae_id" ;;
+        apk)
+            apk_write_repositories "$_ae_id" ;;
+        fedora)
+            case $_ae_line in
+                *metalink*) plugin_restore ;;
+                *) fedora_apply_root "$(mirror_field "$_ae_line" root)" ;;
+            esac ;;
+        rocky)
+            case $_ae_line in
+                *mirrorlist*) plugin_restore ;;
+                *) fedora_apply_root "$(mirror_field "$_ae_line" root)" '$contentdir' ;;
+            esac ;;
+        opensuse)
+            repo_swap_apply \
+                'http://download.opensuse.org|https://download.opensuse.org|http://cdn.opensuse.org|https://cdn.opensuse.org' \
+                "$(known_roots 'http://download.opensuse.org|https://download.opensuse.org|http://cdn.opensuse.org|https://cdn.opensuse.org')" \
+                "$(mirror_field "$_ae_line" root)" \
+                'baseurl|gpgkey' $(repo_files_zypp) ;;
+        openeuler)
+            repo_swap_apply \
+                'https://repo.openeuler.org' \
+                "$(known_roots 'https://repo.openeuler.org')" \
+                "$(mirror_field "$_ae_line" root)" \
+                'baseurl|gpgkey' $(repo_files_yum) ;;
+        void)
+            _ae_off='https://repo-default.voidlinux.org|http://repo-default.voidlinux.org'
+            xbps_apply_root "$_ae_off" "$(known_roots "$_ae_off")" \
+                "$(mirror_field "$_ae_line" root)" 'repository' ;;
+        termux)
+            termux_apply "$_ae_id" ;;
+        *) return 1 ;;
+    esac
+}
+
+backup_paths() {
+    case $MIR_FAMILY in
+        apt) plugin_backup /etc/apt/sources.list /etc/apt/sources.list.d ;;
+        pacman) plugin_backup /etc/pacman.d/mirrorlist ;;
+        apk) plugin_backup /etc/apk/repositories ;;
+        fedora|rocky|openeuler) plugin_backup /etc/yum.repos.d /etc/dnf/repos.d \
+            /usr/share/dnf5/repos.d /usr/share/dnf/repos.d \
+            /usr/lib/dnf*/repos.d /usr/lib64/dnf*/repos.d ;;
+        opensuse) plugin_backup /etc/zypp/repos.d ;;
+        void) plugin_backup /etc/xbps.d /usr/share/xbps.d ;;
+        termux) plugin_backup "$TERMUX_PREFIX/etc/apt/sources.list" \
+            "$TERMUX_ETC/chosen_mirrors" ;;
+    esac
+}
+
+restore_state() {
+    case $MIR_FAMILY in
+        void) rm -f /etc/xbps.d/*-repository-*.conf 2>/dev/null ;;
+        termux) rm -f "$TERMUX_ETC/chosen_mirrors" 2>/dev/null ;;
+    esac
+    plugin_restore
+}
+
+pick_unsupported() {
+    zt_pick \
+        en='This distribution is not supported.' \
+        zh='不支持此发行版。' \
+        fr='Cette distribution n’est pas prise en charge.' \
+        id='Distribusi ini tidak didukung.' \
+        ja='このディストリビューションには対応していません。' \
+        ko='이 배포판은 지원되지 않습니다.'
+}
+
+# perform_switch <id>: switches mirror, prints status/progress, sets SWITCH_MSG on
+# success (or calls zt_fail and returns 1 on failure).
+SWITCH_MSG=
+perform_switch() {
+    _ps_item=$1
+    _ps_line=$(entry_line "$_ps_item")
+    if [ -z "$_ps_line" ]; then
+        zt_fail "$(zt_pick \
+            en='Unknown mirror.' \
+            zh='未知的镜像。' \
+            fr='Miroir inconnu.' \
+            id='Cermin tidak dikenal.' \
+            ja='不明なミラーです。' \
+            ko='알 수 없는 미러입니다.')"
+        return 1
+    fi
+    _ps_label=$(localized_label "$_ps_line")
+    zt_status "$(zt_pick \
+        en="Switching to $_ps_label…" \
+        zh="正在切换到 $_ps_label……" \
+        fr="Bascule vers $_ps_label…" \
+        id="Beralih ke $_ps_label…" \
+        ja="$_ps_label に切り替え中…" \
+        ko="$_ps_label(으)로 전환하는 중…")"
+    zt_progress 0.2
+    if ! backup_paths; then
+        zt_fail "$(zt_pick \
+            en='Could not prepare the change.' \
+            zh='无法准备更改。' \
+            fr='Impossible de préparer la modification.' \
+            id='Tidak dapat menyiapkan perubahan.' \
+            ja='変更の準備ができませんでした。' \
+            ko='변경을 준비할 수 없습니다.')"
+        return 1
+    fi
+    if ! apply_entry "$_ps_item" "$_ps_line" || ! verify_current "$_ps_item" "$_ps_line"; then
+        restore_state
+        zt_fail "$(zt_pick \
+            en="Could not switch to $_ps_label. The previous configuration was restored." \
+            zh="无法切换到 $_ps_label，已恢复原配置。" \
+            fr="Impossible de basculer vers $_ps_label. La configuration précédente a été restaurée." \
+            id="Tidak dapat beralih ke $_ps_label. Konfigurasi sebelumnya dipulihkan." \
+            ja="$_ps_label に切り替えられませんでした。以前の設定に戻しました。" \
+            ko="$_ps_label(으)로 전환할 수 없습니다. 이전 설정을 복원했습니다.")"
+        return 1
+    fi
+    zt_progress 0.75
+    printf '%s\n' "$_ps_item" > "$ZT_PLUGIN_DATA/current_${ZT_ENV_ID}" 2>/dev/null || true
+    zt_status "$(zt_pick \
+        en='Refreshing the package index…' \
+        zh='正在刷新软件包索引……' \
+        fr='Actualisation de l’index des paquets…' \
+        id='Memperbarui indeks paket…' \
+        ja='パッケージインデックスを更新中…' \
+        ko='패키지 인덱스를 새로 고치는 중…')"
+    if ! refresh_index; then
+        SWITCH_MSG=$(zt_pick \
+            en="Mirror set to $_ps_label, but refreshing the package index failed. Check the network and run the update again." \
+            zh="镜像已设为 $_ps_label，但刷新软件包索引失败。请检查网络后重试。" \
+            fr="Miroir défini sur $_ps_label, mais l’actualisation de l’index a échoué. Vérifiez le réseau et réessayez." \
+            id="Cermin diatur ke $_ps_label, tetapi pembaruan indeks paket gagal. Periksa jaringan lalu coba lagi." \
+            ja="ミラーを $_ps_label に設定しましたが、パッケージインデックスの更新に失敗しました。ネットワークを確認して再試行してください。" \
+            ko="미러가 $_ps_label(으)로 설정되었지만 패키지 인덱스 새로 고침에 실패했습니다. 네트워크를 확인하고 다시 시도하세요.")
+        return 0
+    fi
+    zt_progress 1
+    SWITCH_MSG=$(zt_pick \
+        en="Mirror set to $_ps_label." \
+        zh="镜像已设为 $_ps_label。" \
+        fr="Miroir défini sur $_ps_label." \
+        id="Cermin diatur ke $_ps_label." \
+        ja="ミラーを $_ps_label に設定しました。" \
+        ko="미러가 $_ps_label(으)로 설정되었습니다.")
+    return 0
+}
+
+# item_json <id> <title> <subtitle> [selected]
+item_json() {
+    _ij_sel=''
+    [ "$4" = selected ] && _ij_sel=',"selected":true'
+    printf '{"id":%s,"title":%s,"subtitle":%s%s}' \
+        "$(zt_json_string "$1")" \
+        "$(zt_json_string "$2")" \
+        "$(zt_json_string "$3")" \
+        "$_ij_sel"
 }
