@@ -510,7 +510,9 @@ known_roots() {
         printf '%s\n' "$1" | tr '|' '\n'
         mirror_entries | while IFS= read -r _kr_line; do
             case $_kr_line in ''|\#*) continue ;; esac
-            mirror_field "$_kr_line" root
+            # mirror_field prints without a newline; without one here every
+            # root concatenates into a single awk record and the |-list breaks.
+            mirror_field "$_kr_line" root && printf '\n'
         done
     } | awk 'NF && !seen[$0]++' | paste -sd'|' -
 }
