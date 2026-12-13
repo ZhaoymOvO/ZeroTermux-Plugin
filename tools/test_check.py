@@ -178,6 +178,33 @@ class CheckManifestTests(unittest.TestCase):
         problems = self.check_manifest(manifest)
         self.assertTrue(any("run" in p for p in problems))
 
+    def test_pages_and_shared_id_space(self):
+        manifest = base_manifest()
+        del manifest["contributes"]["panels"]
+        manifest["contributes"]["pages"] = [
+            {"id": "main", "title": {"en": "Main"}, "file": "pages/main.json", "script": "scripts/main.sh"}
+        ]
+        manifest["contributes"]["environmentActions"] = [
+            {"id": "open", "title": {"en": "Open"}, "panel": "main"}
+        ]
+        page = {
+            "components": [
+                {"type": "info", "id": "current", "label": {"en": "Current"}},
+                {"type": "buttons", "id": "actions", "buttons": [{"label": {"en": "Go"}, "action": {"type": "submit"}}]},
+                {"type": "list", "id": "items", "action": {"type": "confirm", "text": {"en": "Use {title}?"}, "action": {"type": "submit"}}},
+            ]
+        }
+        self.assertEqual(self.check_manifest(manifest, {"pages/main.json": json.dumps(page)}), [])
+
+    def test_page_rejects_unknown_style_key(self):
+        manifest = base_manifest()
+        manifest["contributes"]["pages"] = [
+            {"id": "p", "title": {"en": "P"}, "file": "pages/p.json", "script": "scripts/main.sh"}
+        ]
+        page = {"components": [{"type": "info", "id": "x", "label": {"en": "X"}, "color": "#fff"}]}
+        problems = self.check_manifest(manifest, {"pages/p.json": json.dumps(page)})
+        self.assertTrue(any("unknown keys" in p for p in problems))
+
 
 class PackTests(unittest.TestCase):
     def setUp(self):

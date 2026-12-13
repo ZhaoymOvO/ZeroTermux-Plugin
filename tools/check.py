@@ -36,12 +36,16 @@ CAPABILITIES = {"network", "modify-files", "background"}
 CONTRIBUTE_KEYS = {
     "colorSchemes",
     "extraKeys",
+    "extraKeyAdditions",
     "terminalActions",
     "environmentActions",
     "panels",
+    "pages",
     "infoRows",
     "runtimes",
     "backgroundTasks",
+    "services",
+    "mcpTools",
 }
 RUN_MODES = {"background", "session"}
 COLOR_FIELDS = ("foreground", "background", "cursor", "ansi")
@@ -248,9 +252,40 @@ def check_manifest(manifest, root, problems):
                 check_text_object(item.get("title"), f"{where}.title", problems)
                 check_path(item.get("schema"), f"{where}.schema", problems, referenced)
                 check_path(item.get("script"), f"{where}.script", problems, script_paths)
+                run = item.get("run")
+                if run is not None and run not in RUN_MODES:
+                    problems.add(f"{where}.run", f"must be one of {sorted(RUN_MODES)}")
 
-    if settings is not None and settings not in panel_ids:
-        problems.add("plugin.json", f"settings {settings!r} does not name a contributed panel")
+    page_ids = set()
+    pages = contributes.get("pages")
+    if pages is not None:
+        if not isinstance(pages, list):
+            problems.add("plugin.json", "contributes.pages must be an array")
+        else:
+            seen = set()
+            for i, item in enumerate(pages):
+                where = f"contributes.pages[{i}]"
+                if not isinstance(item, dict):
+                    problems.add(where, "must be an object")
+                    continue
+                pid = item.get("id")
+                if not isinstance(pid, str) or not ENTRY_ID_RE.fullmatch(pid):
+                    problems.add(where, "bad entry id")
+                elif pid in seen or pid in panel_ids:
+                    problems.add(where, f"duplicate id {pid!r}")
+                else:
+                    seen.add(pid)
+                    page_ids.add(pid)
+                check_text_object(item.get("title"), f"{where}.title", problems)
+                check_path(item.get("file"), f"{where}.file", problems, referenced)
+                check_path(item.get("script"), f"{where}.script", problems, script_paths)
+                run = item.get("run")
+                if run is not None and run not in RUN_MODES:
+                    problems.add(f"{where}.run", f"must be one of {sorted(RUN_MODES)}")
+
+    ui_target_ids = panel_ids | page_ids
+    if settings is not None and settings not in ui_target_ids:
+        problems.add("plugin.json", f"settings {settings!r} does not name a contributed panel or page")
 
     def check_named_entries(key, title_field, path_fields, path_set=None):
         if path_set is None:
@@ -319,8 +354,8 @@ def check_manifest(manifest, root, problems):
             if panel is not None:
                 if not isinstance(panel, str):
                     problems.add(f"{where}.panel", "must be a panel id string")
-                elif panel not in panel_ids:
-                    problems.add(f"{where}.panel", f"unknown panel {panel!r}")
+                elif panel not in ui_target_ids:
+                    problems.add(f"{where}.panel", f"unknown panel or page {panel!r}")
 
     runtimes = contributes.get("runtimes")
     if runtimes is not None:
@@ -458,6 +493,119 @@ def check_panel_schema(data, path, problems):
                     check_text_object(option.get("label"), f"{ow}.label", problems)
 
 
+PAGE_COMPONENT_KEYS = {
+    "heading": {"type", "id", "text"},
+    "info": {"type", "id", "label", "value"},
+    "action": {"type", "id", "title", "icon", "action"},
+    "text": {"type", "id", "label", "multiline", "password", "placeholder", "value"},
+    "number": {"type", "id", "label", "min", "max", "step", "value"},
+    "toggle": {"type", "id", "label", "value"},
+    "radio": {"type", "id", "label", "options", "value"},
+    "multiselect": {"type", "id", "label", "options", "value"},
+    "slider": {"type", "id", "label", "min", "max", "step", "value"},
+    "list": {"type", "id", "title", "action"},
+    "buttons": {"type", "id", "buttons"},
+    "progress": {"type", "id", "label", "value"},
+    "empty": {"type", "id", "text"},
+}
+
+
+def check_page_action(action, where, ui_target_ids, problems):
+    if not isinstance(action, dict):
+        problems.add(where, "action must be an object")
+        return
+    atype = action.get("type")
+    if atype == "submit":
+        extra = set(action) - {"type"}
+        if extra:
+            problems.add(where, f"unknown action keys {sorted(extra)}")
+    elif atype == "back":
+        extra = set(action) - {"type"}
+        if extra:
+            problems.add(where, f"unknown action keys {sorted(extra)}")
+    elif atype == "page":
+        extra = set(action) - {"type", "page"}
+        if extra:
+            problems.add(where, f"unknown action keys {sorted(extra)}")
+        page = action.get("page")
+        if not isinstance(page, str) or page not in ui_target_ids:
+            problems.add(f"{where}.page", f"unknown panel or page {page!r}")
+    elif atype == "confirm":
+        extra = set(action) - {"type", "text", "action"}
+        if extra:
+            problems.add(where, f"unknown action keys {sorted(extra)}")
+        check_text_object(action.get("text"), f"{where}.text", problems)
+        check_page_action(action.get("action"), f"{where}.action", ui_target_ids, problems)
+    else:
+        problems.add(f"{where}.type", f"unknown action type {atype!r}")
+
+
+def check_page_schema(data, path, ui_target_ids, problems):
+    if not isinstance(data, dict):
+        problems.add(path, "page file must be a JSON object")
+        return
+    extra = set(data) - {"components"}
+    if extra:
+        problems.add(path, f"unknown keys {sorted(extra)}")
+    components = data.get("components")
+    if not isinstance(components, list) or not components:
+        problems.add(path, "components must be a non-empty array")
+        return
+    seen_ids = set()
+    for i, comp in enumerate(components):
+        where = f"{path} components[{i}]"
+        if not isinstance(comp, dict):
+            problems.add(where, "must be an object")
+            continue
+        ctype = comp.get("type")
+        allowed = PAGE_COMPONENT_KEYS.get(ctype)
+        if allowed is None:
+            problems.add(f"{where}.type", f"unknown component type {ctype!r}")
+            continue
+        comp_extra = set(comp) - allowed
+        if comp_extra:
+            problems.add(where, f"unknown keys {sorted(comp_extra)}")
+        cid = comp.get("id")
+        if not isinstance(cid, str) or not FIELD_KEY_RE.fullmatch(cid):
+            problems.add(f"{where}.id", "id must be 1-64 chars of letters, digits, - or _")
+        elif cid in seen_ids:
+            problems.add(f"{where}.id", f"duplicate component id {cid!r}")
+        else:
+            seen_ids.add(cid)
+        if ctype in ("heading", "empty"):
+            check_text_object(comp.get("text"), f"{where}.text", problems)
+        elif ctype == "info":
+            check_text_object(comp.get("label"), f"{where}.label", problems)
+            if comp.get("value") is not None:
+                check_text_object(comp.get("value"), f"{where}.value", problems)
+        elif ctype == "action":
+            check_text_object(comp.get("title"), f"{where}.title", problems)
+            check_page_action(comp.get("action"), f"{where}.action", ui_target_ids, problems)
+        elif ctype == "list":
+            if comp.get("title") is not None:
+                check_text_object(comp.get("title"), f"{where}.title", problems)
+            if comp.get("action") is not None:
+                check_page_action(comp.get("action"), f"{where}.action", ui_target_ids, problems)
+        elif ctype == "buttons":
+            buttons = comp.get("buttons")
+            if not isinstance(buttons, list) or not buttons:
+                problems.add(f"{where}.buttons", "must be a non-empty array")
+            else:
+                for j, btn in enumerate(buttons):
+                    bw = f"{where}.buttons[{j}]"
+                    if not isinstance(btn, dict):
+                        problems.add(bw, "must be an object")
+                        continue
+                    btn_extra = set(btn) - {"label", "icon", "action"}
+                    if btn_extra:
+                        problems.add(bw, f"unknown keys {sorted(btn_extra)}")
+                    check_text_object(btn.get("label"), f"{bw}.label", problems)
+                    check_page_action(btn.get("action"), f"{bw}.action", ui_target_ids, problems)
+        else:
+            if "label" in allowed and (ctype != "progress" or comp.get("label") is not None):
+                check_text_object(comp.get("label"), f"{where}.label", problems)
+
+
 def check_data_files(root, manifest, problems):
     """Validate files the manifest points at plus every JSON data file in the package."""
     contributes = manifest.get("contributes") or {}
@@ -487,6 +635,19 @@ def check_data_files(root, manifest, problems):
             data = read_json_file(path, problems)
             if data is not None:
                 check_panel_schema(data, schema, problems)
+    ui_target_ids = {
+        item.get("id")
+        for key in ("panels", "pages")
+        for item in entries(key)
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
+    }
+    for item in entries("pages"):
+        file = item.get("file") if isinstance(item, dict) else None
+        if isinstance(file, str):
+            path = os.path.join(root, file.replace("/", os.sep))
+            data = read_json_file(path, problems)
+            if data is not None:
+                check_page_schema(data, file, ui_target_ids, problems)
 
     # Every other .json file must at least parse; plugin-private data files
     # (mirror lists etc.) get a generic shape check by the plugin itself.
