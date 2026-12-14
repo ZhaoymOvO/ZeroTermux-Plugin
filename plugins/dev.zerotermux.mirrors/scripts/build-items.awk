@@ -37,7 +37,7 @@ BEGIN { items = ""; rec_marked = 0 }
         }
     }
     else if (st == "official") subtxt = rl " · " sub_off
-    else if (st == "ok") subtxt = rl " · " lat_pre sms " ms"
+    else if (st == "ok") subtxt = rl " · " sms " ms"
     else if (st == "fail") subtxt = sub_fail
     else subtxt = rl
     sel = (id == cur) ? ",\"selected\":true" : ""

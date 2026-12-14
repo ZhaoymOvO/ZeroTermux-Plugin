@@ -44,17 +44,6 @@ _pick_unreachable() {
         ko='연결할 수 없음'
 }
 
-_pick_latency_sub() {
-    _pls_reg=$1 _pls_ms=$2
-    zt_pick \
-        en="$_pls_reg · ${_pls_ms} ms" \
-        zh="$_pls_reg · 延迟 ${_pls_ms} ms" \
-        fr="$_pls_reg · ${_pls_ms} ms" \
-        id="$_pls_reg · ${_pls_ms} ms" \
-        ja="$_pls_reg · ${_pls_ms} ms" \
-        ko="$_pls_reg · ${_pls_ms} ms"
-}
-
 _pick_progress_msg() {
     _ppm_done=$1 _ppm_total=$2
     zt_pick \
@@ -104,8 +93,6 @@ build_sorted_items() {
     _bsi_state=$1 _bsi_snap=$2 _bsi_out=$3 _bsi_cur=$4 _bsi_ureg=$5 _bsi_kreg=$6
     _bsi_is_zh=0
     case $ZT_LOCALE in zh|zh-*) _bsi_is_zh=1 ;; esac
-    _bsi_lat_pre=''
-    [ "$_bsi_is_zh" -eq 1 ] && _bsi_lat_pre='延迟 '
 
     _bsi_r_global=$(region_name global)
     _bsi_r_asia=$(region_name asia)
@@ -143,7 +130,6 @@ build_sorted_items() {
     awk -F'\t' -v OFS='\t' \
         -v cur="$_bsi_cur" \
         -v is_zh="$_bsi_is_zh" \
-        -v lat_pre="$_bsi_lat_pre" \
         -v r_global="$_bsi_r_global" \
         -v r_asia="$_bsi_r_asia" \
         -v r_europe="$_bsi_r_europe" \
