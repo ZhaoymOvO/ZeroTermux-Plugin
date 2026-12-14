@@ -29,7 +29,7 @@ BEGIN { items = ""; rec_marked = 0 }
     title = (is_zh == 1 && pf[4] != "") ? pf[4] : pf[3]
     rl = reg_label(reg)
     if (st == "group") {
-        if (!rec_marked && reg == ureg) {
+        if (!rec_marked && reg == kreg) {
             subtxt = sub_grp_rec
             rec_marked = 1
         } else {

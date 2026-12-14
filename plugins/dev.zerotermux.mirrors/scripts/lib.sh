@@ -132,6 +132,16 @@ user_region() {
     esac
 }
 
+# recommended_region: the region whose mirror group carries the "recommended"
+# mark. Simplified-Chinese locales get the mainland China group; everyone else
+# gets their inferred region.
+recommended_region() {
+    case $(printf '%s' "$ZT_LOCALE" | tr '[:upper:]' '[:lower:]') in
+        zh|zh-cn*|zh-hans*) printf 'china'; return 0 ;;
+    esac
+    user_region
+}
+
 # Prints the id of the data entry whose $2 key matches $1 per url_matches_root.
 entry_for_root() {
     _efr_url=$1 _efr_key=$2
@@ -827,7 +837,8 @@ termux_entries() {
         case $_te_gname in
             north_america) _te_greg='north-america' ;;
             south_america|latin_america|latin-america) _te_greg='south-america' ;;
-            china|chinese_mainland|russia|east_asia|east-asia|southeast_asia|southeast-asia|south_asia|south-asia|west_asia|west-asia|middle_east|middle-east|central_asia|central-asia) _te_greg='asia' ;;
+            china|chinese_mainland) _te_greg='china' ;;
+            russia|east_asia|east-asia|southeast_asia|southeast-asia|south_asia|south-asia|west_asia|west-asia|middle_east|middle-east|central_asia|central-asia) _te_greg='asia' ;;
             all) _te_greg='global' ;;
         esac
         printf '%s|%s|%s|%s|group=1\n' "$_te_gname" "$_te_greg" "$_te_glabel" "$_te_glabel"

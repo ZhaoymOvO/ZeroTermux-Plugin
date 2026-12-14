@@ -98,9 +98,10 @@ _pick_custom_unset() {
 }
 
 # Writes sorted state to $2 and JSON items array (without outer []) to $3.
-# Reads raw state lines from $1: idx\tid\tregion\tstatus\tms\tline
+# Reads raw state lines from $1: idx\tid\tregion\tstatus\tms\tline.
+# $4 = current entry id, $5 = user region (sort order), $6 = recommended region.
 build_sorted_items() {
-    _bsi_state=$1 _bsi_snap=$2 _bsi_out=$3 _bsi_cur=$4 _bsi_ureg=$5
+    _bsi_state=$1 _bsi_snap=$2 _bsi_out=$3 _bsi_cur=$4 _bsi_ureg=$5 _bsi_kreg=$6
     _bsi_is_zh=0
     case $ZT_LOCALE in zh|zh-*) _bsi_is_zh=1 ;; esac
     _bsi_lat_pre=''
@@ -121,13 +122,13 @@ build_sorted_items() {
     _bsi_sub_off=$(_pick_official_default)
     _bsi_sub_fail=$(_pick_unreachable)
 
-    awk -F'\t' -v OFS='\t' -v ureg="$_bsi_ureg" '
+    awk -F'\t' -v OFS='\t' -v ureg="$_bsi_ureg" -v kreg="$_bsi_kreg" '
         {
             idx=$1; id=$2; reg=$3; st=$4; ms=$5; line=$6
             tier=3; sub_t=0; sms=ms
             if (st == "group") {
                 tier=0
-                sub_t = (reg == ureg) ? 0 : (reg == "global" ? 1 : 2)
+                sub_t = (reg == kreg) ? 0 : (reg == ureg ? 1 : (reg == "global" ? 2 : 3))
             } else if (st == "official") {
                 tier=2; sub_t=1
             } else if (st == "fail") {
@@ -153,11 +154,11 @@ build_sorted_items() {
         -v r_cn="$_bsi_r_cn" \
         -v r_ru="$_bsi_r_ru" \
         -v r_all="$_bsi_r_all" \
-        -v ureg="$_bsi_ureg" \
         -v sub_grp="$_bsi_sub_grp" \
         -v sub_grp_rec="$_bsi_sub_grp_rec" \
         -v sub_off="$_bsi_sub_off" \
         -v sub_fail="$_bsi_sub_fail" \
+        -v kreg="$_bsi_kreg" \
         -v snap_file="$_bsi_snap.tmp" \
         -v items_file="$_bsi_out" \
         -f "$ZT_PLUGIN_DIR/scripts/build-items.awk"
@@ -165,10 +166,10 @@ build_sorted_items() {
 }
 
 # Waits for running probes, merges completed results into state, and pushes UI update.
-# Usage: flush_probe_batch <state> <snap> <items_out> <tmp_dir> <cur> <ureg> <total> [final]
+# Usage: flush_probe_batch <state> <snap> <items_out> <tmp_dir> <cur> <ureg> <kreg> <total> [final]
 flush_probe_batch() {
     _fpb_state=$1 _fpb_snap=$2 _fpb_out=$3 _fpb_tmp=$4
-    _fpb_cur=$5 _fpb_ureg=$6 _fpb_total=$7 _fpb_final=${8:-0}
+    _fpb_cur=$5 _fpb_ureg=$6 _fpb_kreg=$7 _fpb_total=$8 _fpb_final=${9:-0}
     wait 2>/dev/null
     _fpb_new="$_fpb_tmp/state.new"
     : > "$_fpb_new"
@@ -186,7 +187,7 @@ flush_probe_batch() {
     done < "$_fpb_state"
     mv "$_fpb_new" "$_fpb_state"
     [ -f "$ZT_PLUGIN_DATA/current_${ZT_ENV_ID}" ] && _fpb_cur=$(cat "$ZT_PLUGIN_DATA/current_${ZT_ENV_ID}")
-    build_sorted_items "$_fpb_state" "$_fpb_snap" "$_fpb_out" "$_fpb_cur" "$_fpb_ureg"
+    build_sorted_items "$_fpb_state" "$_fpb_snap" "$_fpb_out" "$_fpb_cur" "$_fpb_ureg" "$_fpb_kreg"
     _fpb_items=$(cat "$_fpb_out")
     if [ "$_fpb_final" -eq 1 ] || [ "$_fpb_measured" -ge "$_fpb_total" ]; then
         _fpb_msg=$(_pick_done_msg "$_fpb_total")
@@ -219,6 +220,7 @@ case $ZT_KIND in
         fi
 
         _ureg=$(user_region)
+        _kreg=$(recommended_region)
         _mm_tmp=$(mktemp -d "${TMPDIR:-/tmp}/ztmir.XXXXXX") || exit 1
         trap 'rm -rf "$_mm_tmp"; exit 0' TERM INT EXIT
 
@@ -245,7 +247,7 @@ case $ZT_KIND in
         fi
 
         _items_out="$_mm_tmp/items"
-        build_sorted_items "$_state" "$_snap" "$_items_out" "$_cur" "$_ureg"
+        build_sorted_items "$_state" "$_snap" "$_items_out" "$_cur" "$_ureg" "$_kreg"
         _items=$(cat "$_items_out")
 
         _msg_part=''
@@ -280,12 +282,12 @@ case $ZT_KIND in
                 _batch=$(expr "$_batch" + 1)
                 if [ "$_batch" -ge "$_par" ]; then
                     _batch=0
-                    flush_probe_batch "$_state" "$_snap" "$_items_out" "$_mm_tmp" "$_cur" "$_ureg" "$_total" 0
+                    flush_probe_batch "$_state" "$_snap" "$_items_out" "$_mm_tmp" "$_cur" "$_ureg" "$_kreg" "$_total" 0
                 fi
             done < "$_probes"
 
             if [ "$_batch" -gt 0 ] || [ "$_FPB_SENT_DONE" -eq 0 ]; then
-                flush_probe_batch "$_state" "$_snap" "$_items_out" "$_mm_tmp" "$_cur" "$_ureg" "$_total" 1
+                flush_probe_batch "$_state" "$_snap" "$_items_out" "$_mm_tmp" "$_cur" "$_ureg" "$_kreg" "$_total" 1
             fi
         fi
         printf '1\n' > "$_done_flag"
@@ -337,7 +339,7 @@ case $ZT_KIND in
                 _snap="$ZT_PLUGIN_DATA/measure_${ZT_ENV_ID}"
                 _tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/ztitems.XXXXXX") || exit 1
                 if [ -f "$_snap" ]; then
-                    build_sorted_items "$_snap" "$_snap" "$_tmp_dir/items" "$_item" "$(user_region)"
+                    build_sorted_items "$_snap" "$_snap" "$_tmp_dir/items" "$_item" "$(user_region)" "$(recommended_region)"
                     _items=$(cat "$_tmp_dir/items")
                 else
                     _items=''
