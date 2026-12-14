@@ -4,7 +4,7 @@
 
 [ZeroTermux-Next](https://github.com/hanxinhao000/ZeroTermux-Next) 的插件仓库。ZeroTermux-Next 是 Android 上的 Linux 环境管理工具。
 
-插件可以为应用增加终端配色、扩展按键、面板、环境操作、后台任务和服务。插件不含 Android 代码：行为都是在你的 Linux 环境里运行的脚本，界面由应用按插件的声明绘制。
+插件可以为应用增加终端配色、扩展按键、终端菜单项、页面与面板、环境操作与信息行、新的环境类型、后台任务、服务和 MCP 工具，经用户确认后还可以修改环境的名称、运行配置和登录 Shell。插件不含 Android 代码：行为都是在你的 Linux 环境里运行的脚本，界面由应用按插件的声明绘制。
 
 ## 安装插件
 
