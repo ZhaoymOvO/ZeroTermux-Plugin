@@ -1248,8 +1248,10 @@ build_sorted_items() {
         -v kreg="$_bsi_kreg" \
         -v done="$_bsi_done" \
         -v mode="$_bsi_mode" \
-        -v snap_file="$_bsi_snap.tmp" \
+        -v snap_file="$_bsi_snap.tmp.$$" \
         -v items_file="$_bsi_out" \
         -f "$ZT_PLUGIN_DIR/scripts/build-items.awk"
-    mv "$_bsi_snap.tmp" "$_bsi_snap"
+    # The temp name carries the pid: the resident mirrors script and a one-shot
+    # page script can rebuild the same measure file at the same time.
+    mv "$_bsi_snap.tmp.$$" "$_bsi_snap"
 }
