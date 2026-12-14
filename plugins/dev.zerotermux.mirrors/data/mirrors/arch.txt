@@ -1,17 +1,17 @@
-# Arch Linux ARM mirrors (aarch64). id|region|label|server=<mirrorlist Server
+# Arch Linux ARM mirrors (aarch64). id|region|label|zh_label|server=<mirrorlist Server
 # template>; $repo and $arch stay literal, pacman expands them per sync db.
 #
 # Source: https://archlinuxarm.org/mirrors/ official list fetched 2026-12-10
 # (all geo mirrors) plus well-known /archlinuxarm mirrors for wider Asia
 # coverage. mirror.archlinuxarm.org serves http only (https cert mismatch);
 # all other entries are https.
-mirror.archlinuxarm.org|global|Arch Linux ARM official|server=http://mirror.archlinuxarm.org/$arch/$repo
-ftp.spline.inf.fu-berlin.de|europe|Spline Berlin|server=https://ftp.spline.inf.fu-berlin.de/pub/archlinuxarm/$arch/$repo
-mirrors.dotsrc.org|europe|dotsrc Aalborg|server=https://mirrors.dotsrc.org/archlinuxarm/$arch/$repo
-mirrors.ocf.berkeley.edu|north-america|Berkeley OCF|server=https://mirrors.ocf.berkeley.edu/archlinuxarm/$arch/$repo
-mirror.twds.com.tw|asia|TWDS Taiwan|server=https://mirror.twds.com.tw/archlinuxarm/$arch/$repo
-free.nchc.org.tw|asia|NCHC Taiwan|server=https://free.nchc.org.tw/archlinuxarm/$arch/$repo
-mirrors.tuna.tsinghua.edu.cn|asia|Tsinghua TUNA|server=https://mirrors.tuna.tsinghua.edu.cn/archlinuxarm/$arch/$repo
-mirrors.aliyun.com|asia|Alibaba Cloud|server=https://mirrors.aliyun.com/archlinuxarm/$arch/$repo
-mirrors.ustc.edu.cn|asia|USTC|server=https://mirrors.ustc.edu.cn/archlinuxarm/$arch/$repo
-mirrors.nju.edu.cn|asia|Nanjing University|server=https://mirrors.nju.edu.cn/archlinuxarm/$arch/$repo
+mirror.archlinuxarm.org|global|Arch Linux ARM official|Arch Linux ARM 官方源|server=http://mirror.archlinuxarm.org/$arch/$repo
+ftp.spline.inf.fu-berlin.de|europe|Spline Berlin||server=https://ftp.spline.inf.fu-berlin.de/pub/archlinuxarm/$arch/$repo
+mirrors.dotsrc.org|europe|dotsrc Aalborg||server=https://mirrors.dotsrc.org/archlinuxarm/$arch/$repo
+mirrors.ocf.berkeley.edu|north-america|Berkeley OCF||server=https://mirrors.ocf.berkeley.edu/archlinuxarm/$arch/$repo
+mirror.twds.com.tw|asia|TWDS Taiwan|台湾 TWDS|server=https://mirror.twds.com.tw/archlinuxarm/$arch/$repo
+free.nchc.org.tw|asia|NCHC Taiwan|台湾 NCHC|server=https://free.nchc.org.tw/archlinuxarm/$arch/$repo
+mirrors.tuna.tsinghua.edu.cn|asia|Tsinghua TUNA|清华大学 TUNA|server=https://mirrors.tuna.tsinghua.edu.cn/archlinuxarm/$arch/$repo
+mirrors.aliyun.com|asia|Alibaba Cloud|阿里云|server=https://mirrors.aliyun.com/archlinuxarm/$arch/$repo
+mirrors.ustc.edu.cn|asia|USTC|中国科学技术大学|server=https://mirrors.ustc.edu.cn/archlinuxarm/$arch/$repo
+mirrors.nju.edu.cn|asia|Nanjing University|南京大学|server=https://mirrors.nju.edu.cn/archlinuxarm/$arch/$repo

@@ -38,7 +38,18 @@ case $ZT_KIND in
             id="Mengatur bahasa sistem ke $_label…" \
             ja="システム言語を $_label に設定中…" \
             ko="시스템 언어를 $_label(으)로 설정하는 중…")"
+        plugin_backup || {
+            zt_fail "$(zt_pick \
+                en='Could not prepare the change.' \
+                zh='无法准备更改。' \
+                fr='Impossible de préparer la modification.' \
+                id='Tidak dapat menyiapkan perubahan.' \
+                ja='変更の準備ができませんでした。' \
+                ko='변경을 준비할 수 없습니다.')"
+            exit 0
+        }
         if ! apply_locale "$_loc"; then
+            restore_state
             zt_fail "$(zt_pick \
                 en="Could not set the system language to $_label. The package manager output is in the log." \
                 zh="无法把系统语言设为 $_label，详情见日志。" \

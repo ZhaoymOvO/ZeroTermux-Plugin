@@ -1,0 +1,39 @@
+{
+  "components": [
+    {
+      "type": "list",
+      "id": "unreachable"
+    },
+    {
+      "type": "buttons",
+      "id": "back",
+      "buttons": [
+        {
+          "label": {
+            "en": "Back",
+            "zh": "返回",
+            "fr": "Retour",
+            "id": "Kembali",
+            "ja": "戻る",
+            "ko": "돌아가기"
+          },
+          "action": {
+            "type": "back"
+          }
+        }
+      ]
+    },
+    {
+      "type": "empty",
+      "id": "none",
+      "text": {
+        "en": "No unreachable mirrors",
+        "zh": "没有无法连接的镜像",
+        "fr": "Aucun miroir inaccessible",
+        "id": "Tidak ada cermin yang tidak terjangkau",
+        "ja": "接続できないミラーはありません",
+        "ko": "연결할 수 없는 미러가 없습니다"
+      }
+    }
+  ]
+}

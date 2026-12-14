@@ -178,6 +178,79 @@ class CheckManifestTests(unittest.TestCase):
         problems = self.check_manifest(manifest)
         self.assertTrue(any("run" in p for p in problems))
 
+    def test_pages_and_shared_id_space(self):
+        manifest = base_manifest()
+        del manifest["contributes"]["panels"]
+        manifest["contributes"]["pages"] = [
+            {"id": "main", "title": {"en": "Main"}, "file": "pages/main.json", "script": "scripts/main.sh"}
+        ]
+        manifest["contributes"]["environmentActions"] = [
+            {"id": "open", "title": {"en": "Open"}, "panel": "main"}
+        ]
+        page = {
+            "components": [
+                {"type": "info", "id": "current", "label": {"en": "Current"}},
+                {"type": "buttons", "id": "actions", "buttons": [{"label": {"en": "Go"}, "action": {"type": "submit"}}]},
+                {"type": "list", "id": "items", "action": {"type": "confirm", "text": {"en": "Use {title}?"}, "action": {"type": "submit"}}},
+            ]
+        }
+        self.assertEqual(self.check_manifest(manifest, {"pages/main.json": json.dumps(page)}), [])
+
+    def test_page_rejects_unknown_style_key(self):
+        manifest = base_manifest()
+        manifest["contributes"]["pages"] = [
+            {"id": "p", "title": {"en": "P"}, "file": "pages/p.json", "script": "scripts/main.sh"}
+        ]
+        page = {"components": [{"type": "info", "id": "x", "label": {"en": "X"}, "color": "#fff"}]}
+        problems = self.check_manifest(manifest, {"pages/p.json": json.dumps(page)})
+        self.assertTrue(any("unknown keys" in p for p in problems))
+
+    def test_page_info_text_object(self):
+        manifest = base_manifest()
+        manifest["contributes"]["pages"] = [
+            {
+                "id": "p",
+                "title": {"en": "P"},
+                "file": "pages/p.json",
+                "script": "scripts/main.sh",
+                "info": {"en": "A note", "zh": "说明"},
+            }
+        ]
+        page = {"components": [{"type": "info", "id": "x", "label": {"en": "X"}}]}
+        self.assertEqual(self.check_manifest(manifest, {"pages/p.json": json.dumps(page)}), [])
+        manifest["contributes"]["pages"][0]["info"] = {"zh": "说明"}
+        problems = self.check_manifest(manifest, {"pages/p.json": json.dumps(page)})
+        self.assertTrue(any("info" in p and "'en'" in p for p in problems))
+
+    def test_page_action_value_text_object(self):
+        manifest = base_manifest()
+        manifest["contributes"]["pages"] = [
+            {"id": "p", "title": {"en": "P"}, "file": "pages/p.json", "script": "scripts/main.sh"}
+        ]
+        page = {
+            "components": [
+                {
+                    "type": "action",
+                    "id": "entry",
+                    "title": {"en": "Entry"},
+                    "value": {"en": "14", "zh": "14 个"},
+                    "action": {"type": "page", "page": "p"},
+                }
+            ]
+        }
+        self.assertEqual(self.check_manifest(manifest, {"pages/p.json": json.dumps(page)}), [])
+        page["components"][0]["value"] = {"zh": "14 个"}
+        problems = self.check_manifest(manifest, {"pages/p.json": json.dumps(page)})
+        self.assertTrue(any("value" in p and "'en'" in p for p in problems))
+
+    def test_panel_info_text_object(self):
+        manifest = base_manifest()
+        manifest["contributes"]["panels"][0]["info"] = {"en": "A note"}
+        self.assertEqual(self.check_manifest(manifest), [])
+        manifest["contributes"]["panels"][0]["info"] = "not a text object"
+        problems = self.check_manifest(manifest)
+        self.assertTrue(any("info" in p for p in problems))
+
 
 class PackTests(unittest.TestCase):
     def setUp(self):
