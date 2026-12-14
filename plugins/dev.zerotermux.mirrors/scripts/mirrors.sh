@@ -46,6 +46,27 @@ _pick_done_msg() {
     fi
 }
 
+# $1 = number of unreachable mirrors; the entry row's trailing value.
+_pick_unreach_count() {
+    if [ "$1" -eq 1 ]; then
+        zt_pick \
+            en='1 mirror' \
+            zh='1 个' \
+            fr='1 miroir' \
+            id='1 cermin' \
+            ja='1 件' \
+            ko='1개'
+    else
+        zt_pick \
+            en="$1 mirrors" \
+            zh="$1 个" \
+            fr="$1 miroirs" \
+            id="$1 cermin" \
+            ja="$1 件" \
+            ko="$1개"
+    fi
+}
+
 _pick_custom_unset() {
     zt_pick \
         en='Custom or unset' \
@@ -99,14 +120,23 @@ flush_probe_batch() {
     build_sorted_items "$_fpb_state" "$_fpb_snap" "$_fpb_out" "$_fpb_cur" "$_fpb_ureg" "$_fpb_kreg" \
         "$_fpb_done_now"
     _fpb_items=$(cat "$_fpb_out")
+    # The unreachable entry only appears once measuring is done and a row failed;
+    # `false` is the app's way of hiding the action row.
+    _fpb_ujson=false
+    if [ "$_fpb_done_now" -eq 1 ]; then
+        _fpb_fails=$(awk -F'	' '$4 == "fail" { c++ } END { print c+0 }' "$_fpb_snap")
+        if [ "$_fpb_fails" -gt 0 ]; then
+            _fpb_ujson=$(zt_json_string "$(_pick_unreach_count "$_fpb_fails")")
+        fi
+    fi
     if [ "$_fpb_done_now" -eq 1 ]; then
         _fpb_msg=$(_pick_done_msg "$_fpb_total")
         _FPB_SENT_DONE=1
     else
         _fpb_msg=$(_pick_progress_msg "$_fpb_measured" "$_fpb_total")
     fi
-    printf '{"ui":{"items":%s,"message":%s}}\n' \
-        "$_fpb_items" "$(zt_json_string "$_fpb_msg")"
+    printf '{"ui":{"items":%s,"values":{"unreachable":%s},"message":%s}}\n' \
+        "$_fpb_items" "$_fpb_ujson" "$(zt_json_string "$_fpb_msg")"
 }
 
 case $ZT_KIND in
@@ -159,7 +189,7 @@ case $ZT_KIND in
             [ -n "$_jmsg" ] && _msg_part=",\"message\":$(zt_json_string "$_jmsg")"
         fi
 
-        printf '{"ok":true,"values":{"current":%s},"items":%s%s}\n' \
+        printf '{"ok":true,"values":{"current":%s,"unreachable":false},"items":%s%s}\n' \
             "$(zt_json_string "$_cur_label")" "$_items" "$_msg_part"
 
         # Probe in sorted region order so the user's local mirrors appear first.
