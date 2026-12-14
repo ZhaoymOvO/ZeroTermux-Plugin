@@ -1,0 +1,25 @@
+{
+  "kind": "form",
+  "submit": {
+    "en": "Save",
+    "zh": "保存",
+    "fr": "Enregistrer",
+    "id": "Simpan",
+    "ja": "保存",
+    "ko": "저장"
+  },
+  "fields": [
+    {
+      "key": "shell",
+      "label": {
+        "en": "Shell",
+        "zh": "shell",
+        "fr": "Shell",
+        "id": "Shell",
+        "ja": "シェル",
+        "ko": "셸"
+      },
+      "type": "choice"
+    }
+  ]
+}
