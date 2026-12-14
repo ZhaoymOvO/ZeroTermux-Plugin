@@ -1,4 +1,4 @@
-# Package mirrors (dev.zerotermux.mirrors)
+# Mirror switcher (dev.zerotermux.mirrors)
 
 Chooses the package mirror for a Linux environment: lists the mirrors
 the plugin knows, measures their response time and switches the
@@ -6,7 +6,7 @@ environment's package configuration to the mirror you pick.
 
 ## What it does
 
-- Environment details → Plugins → **Package mirrors** opens a page showing
+- Environment details → Plugins → **Mirror switcher** opens a page showing
   the current mirror, a **Use fastest mirror** button and the mirror list.
   The list opens immediately sorted by your region (inferred from locale
   and timezone), then streams measured latencies in batches and re-sorts

@@ -4,12 +4,12 @@
   "version": "1.2.0",
   "minAppVersion": 1,
   "name": {
-    "en": "Package mirrors",
-    "zh": "软件包镜像",
-    "fr": "Miroirs de paquets",
-    "id": "Cermin paket",
-    "ja": "パッケージミラー",
-    "ko": "패키지 미러"
+    "en": "Mirror switcher",
+    "zh": "换源助手",
+    "fr": "Outil de changement de miroir",
+    "id": "Alat pengalih cermin",
+    "ja": "ミラー切り替えツール",
+    "ko": "미러 전환 도구"
   },
   "summary": {
     "en": "Choose the package mirror for a Linux environment.",
@@ -42,12 +42,12 @@
       {
         "id": "mirrors",
         "title": {
-          "en": "Package mirrors",
-          "zh": "软件包镜像",
-          "fr": "Miroirs de paquets",
-          "id": "Cermin paket",
-          "ja": "パッケージミラー",
-          "ko": "패키지 미러"
+          "en": "Mirror switcher",
+          "zh": "换源助手",
+          "fr": "Outil de changement de miroir",
+          "id": "Alat pengalih cermin",
+          "ja": "ミラー切り替えツール",
+          "ko": "미러 전환 도구"
         },
         "panel": "mirrors"
       }
@@ -56,12 +56,12 @@
       {
         "id": "mirrors",
         "title": {
-          "en": "Package mirrors",
-          "zh": "软件包镜像",
-          "fr": "Miroirs de paquets",
-          "id": "Cermin paket",
-          "ja": "パッケージミラー",
-          "ko": "패키지 미러"
+          "en": "Mirror switcher",
+          "zh": "换源助手",
+          "fr": "Outil de changement de miroir",
+          "id": "Alat pengalih cermin",
+          "ja": "ミラー切り替えツール",
+          "ko": "미러 전환 도구"
         },
         "file": "pages/mirrors.json",
         "script": "scripts/mirrors.sh"
