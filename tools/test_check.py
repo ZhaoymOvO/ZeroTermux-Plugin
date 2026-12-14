@@ -205,6 +205,31 @@ class CheckManifestTests(unittest.TestCase):
         problems = self.check_manifest(manifest, {"pages/p.json": json.dumps(page)})
         self.assertTrue(any("unknown keys" in p for p in problems))
 
+    def test_page_info_text_object(self):
+        manifest = base_manifest()
+        manifest["contributes"]["pages"] = [
+            {
+                "id": "p",
+                "title": {"en": "P"},
+                "file": "pages/p.json",
+                "script": "scripts/main.sh",
+                "info": {"en": "A note", "zh": "说明"},
+            }
+        ]
+        page = {"components": [{"type": "info", "id": "x", "label": {"en": "X"}}]}
+        self.assertEqual(self.check_manifest(manifest, {"pages/p.json": json.dumps(page)}), [])
+        manifest["contributes"]["pages"][0]["info"] = {"zh": "说明"}
+        problems = self.check_manifest(manifest, {"pages/p.json": json.dumps(page)})
+        self.assertTrue(any("info" in p and "'en'" in p for p in problems))
+
+    def test_panel_info_text_object(self):
+        manifest = base_manifest()
+        manifest["contributes"]["panels"][0]["info"] = {"en": "A note"}
+        self.assertEqual(self.check_manifest(manifest), [])
+        manifest["contributes"]["panels"][0]["info"] = "not a text object"
+        problems = self.check_manifest(manifest)
+        self.assertTrue(any("info" in p for p in problems))
+
 
 class PackTests(unittest.TestCase):
     def setUp(self):

@@ -255,6 +255,8 @@ def check_manifest(manifest, root, problems):
                 run = item.get("run")
                 if run is not None and run not in RUN_MODES:
                     problems.add(f"{where}.run", f"must be one of {sorted(RUN_MODES)}")
+                if item.get("info") is not None:
+                    check_text_object(item.get("info"), f"{where}.info", problems)
 
     page_ids = set()
     pages = contributes.get("pages")
@@ -282,6 +284,8 @@ def check_manifest(manifest, root, problems):
                 run = item.get("run")
                 if run is not None and run not in RUN_MODES:
                     problems.add(f"{where}.run", f"must be one of {sorted(RUN_MODES)}")
+                if item.get("info") is not None:
+                    check_text_object(item.get("info"), f"{where}.info", problems)
 
     ui_target_ids = panel_ids | page_ids
     if settings is not None and settings not in ui_target_ids:

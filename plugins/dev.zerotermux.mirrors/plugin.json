@@ -64,7 +64,15 @@
           "ko": "미러 전환 도구"
         },
         "file": "pages/mirrors.json",
-        "script": "scripts/mirrors.sh"
+        "script": "scripts/mirrors.sh",
+        "info": {
+          "en": "Mirrors and their names are provided by each service provider.",
+          "zh": "软件源镜像、名称由各服务提供商提供。",
+          "fr": "Les miroirs et leurs noms sont fournis par chaque prestataire.",
+          "id": "Cermin dan namanya disediakan oleh masing-masing penyedia layanan.",
+          "ja": "ミラーとその名前は各サービス提供者が提供します。",
+          "ko": "미러와 그 이름은 각 서비스 제공업체가 제공합니다."
+        }
       },
       {
         "id": "confirm-fastest",
