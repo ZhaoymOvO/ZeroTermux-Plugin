@@ -4,7 +4,7 @@ English · [简体中文](doc/readme/README.zh.md)
 
 Plugins for [ZeroTermux-Next](https://github.com/hanxinhao000/ZeroTermux-Next), the Linux environment manager for Android.
 
-Plugins add color schemes, extra keys, panels, environment actions, background tasks, and services to the app. They contain no Android code: their behavior is scripts that run inside your Linux environment, and the app draws their interface from what they declare.
+Plugins add color schemes, extra keys, terminal menu items, pages and panels, environment actions and info rows, new kinds of environment, background tasks, services, and MCP tools to the app, and with the person's confirmation they can change an environment's name, runtime configuration, and login shell. They contain no Android code: their behavior is scripts that run inside your Linux environment, and the app draws their interface from what they declare.
 
 ## Install a plugin
 
