@@ -1143,3 +1143,113 @@ item_json() {
         "$(zt_json_string "$3")" \
         "$_ij_sel"
 }
+
+_pick_official_default() {
+    zt_pick \
+        en='Official default' \
+        zh='官方默认' \
+        fr='Par défaut officiel' \
+        id='Default resmi' \
+        ja='公式デフォルト' \
+        ko='공식 기본값'
+}
+
+_pick_group_sub() {
+    zt_pick \
+        en='Auto-rotate' \
+        zh='自动轮换' \
+        fr='Rotation auto' \
+        id='Rotasi otomatis' \
+        ja='自動ローテーション' \
+        ko='자동 순환'
+}
+
+_pick_group_rec_sub() {
+    zt_pick \
+        en='Auto-rotate · Recommended' \
+        zh='自动轮换 · 推荐' \
+        fr='Rotation auto · Recommandé' \
+        id='Rotasi otomatis · Disarankan' \
+        ja='自動ローテーション · 推奨' \
+        ko='자동 순환 · 권장'
+}
+
+_pick_unreachable() {
+    zt_pick \
+        en='Unreachable' \
+        zh='无法连接' \
+        fr='Inaccessible' \
+        id='Tidak dapat dijangkau' \
+        ja='接続不可' \
+        ko='연결할 수 없음'
+}
+
+# Writes sorted state to $2 and the page's flat items array to $3. Reads raw
+# state lines from $1: idx\tid\tregion\tstatus\tms\tline.
+# $4 = current entry id, $5 = user region (sort order), $6 = recommended region,
+# $7 = measurement done (collapse unreachable rows), $8 = mode ("fails" lists only
+# the unreachable rows, for the unreachable page).
+build_sorted_items() {
+    _bsi_state=$1 _bsi_snap=$2 _bsi_out=$3 _bsi_cur=$4 _bsi_ureg=$5 _bsi_kreg=$6 \
+        _bsi_done=${7:-0} _bsi_mode=${8:-}
+    _bsi_is_zh=0
+    case $ZT_LOCALE in zh|zh-*) _bsi_is_zh=1 ;; esac
+
+    _bsi_r_global=$(region_name global)
+    _bsi_r_asia=$(region_name asia)
+    _bsi_r_europe=$(region_name europe)
+    _bsi_r_na=$(region_name north-america)
+    _bsi_r_sa=$(region_name south-america)
+    _bsi_r_oc=$(region_name oceania)
+    _bsi_r_af=$(region_name africa)
+    _bsi_r_cn=$(region_name china)
+    _bsi_r_ru=$(region_name russia)
+    _bsi_r_all=$(region_name all)
+    _bsi_sub_grp=$(_pick_group_sub)
+    _bsi_sub_grp_rec=$(_pick_group_rec_sub)
+    _bsi_sub_off=$(_pick_official_default)
+    _bsi_sub_fail=$(_pick_unreachable)
+
+    awk -F'\t' -v OFS='\t' -v ureg="$_bsi_ureg" -v kreg="$_bsi_kreg" '
+        {
+            idx=$1; id=$2; reg=$3; st=$4; ms=$5; line=$6
+            tier=3; sub_t=0; sms=ms
+            if (st == "group") {
+                tier=0
+                sub_t = (reg == kreg) ? 0 : (reg == ureg ? 1 : (reg == "global" ? 2 : 3))
+            } else if (st == "official") {
+                tier=2; sub_t=1
+            } else if (st == "fail") {
+                tier=4; sub_t=0
+            } else {
+                tier = (reg == ureg) ? 1 : (reg == "global" ? 2 : 3)
+            }
+            if (st == "pending") sms = 900000 + idx
+            print tier, sub_t, sms, idx, id, reg, st, line
+        }
+    ' "$_bsi_state" | sort -t'	' -k1,1n -k2,2n -k3,3n -k4,4n | \
+    awk -F'\t' -v OFS='\t' \
+        -v cur="$_bsi_cur" \
+        -v is_zh="$_bsi_is_zh" \
+        -v r_global="$_bsi_r_global" \
+        -v r_asia="$_bsi_r_asia" \
+        -v r_europe="$_bsi_r_europe" \
+        -v r_na="$_bsi_r_na" \
+        -v r_sa="$_bsi_r_sa" \
+        -v r_oc="$_bsi_r_oc" \
+        -v r_af="$_bsi_r_af" \
+        -v r_cn="$_bsi_r_cn" \
+        -v r_ru="$_bsi_r_ru" \
+        -v r_all="$_bsi_r_all" \
+        -v sub_grp="$_bsi_sub_grp" \
+        -v sub_grp_rec="$_bsi_sub_grp_rec" \
+        -v sub_off="$_bsi_sub_off" \
+        -v sub_fail="$_bsi_sub_fail" \
+        -v kreg="$_bsi_kreg" \
+        -v done="$_bsi_done" \
+        -v mode="$_bsi_mode" \
+        -v snap_file="$_bsi_snap.tmp" \
+        -v items_file="$_bsi_out" \
+        -f "$ZT_PLUGIN_DIR/scripts/build-items.awk"
+    mv "$_bsi_snap.tmp" "$_bsi_snap"
+}

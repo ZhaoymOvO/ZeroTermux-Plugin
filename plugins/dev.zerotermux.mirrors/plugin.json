@@ -75,6 +75,19 @@
         }
       },
       {
+        "id": "unreachable",
+        "title": {
+          "en": "Unreachable mirrors",
+          "zh": "无法连接的镜像",
+          "fr": "Miroirs inaccessibles",
+          "id": "Cermin tidak terjangkau",
+          "ja": "接続できないミラー",
+          "ko": "연결할 수 없는 미러"
+        },
+        "file": "pages/unreachable.json",
+        "script": "scripts/unreachable.sh"
+      },
+      {
         "id": "confirm-fastest",
         "title": {
           "en": "Confirm mirror switch",

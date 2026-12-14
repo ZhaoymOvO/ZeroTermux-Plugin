@@ -4,44 +4,14 @@
 . "$ZT_PLUGIN_LIB"
 . "$ZT_PLUGIN_DIR/scripts/lib.sh"
 
-_pick_official_default() {
+_pick_cant_switch() {
     zt_pick \
-        en='Official default' \
-        zh='官方默认' \
-        fr='Par défaut officiel' \
-        id='Default resmi' \
-        ja='公式デフォルト' \
-        ko='공식 기본값'
-}
-
-_pick_group_sub() {
-    zt_pick \
-        en='Auto-rotate' \
-        zh='自动轮换' \
-        fr='Rotation auto' \
-        id='Rotasi otomatis' \
-        ja='自動ローテーション' \
-        ko='자동 순환'
-}
-
-_pick_group_rec_sub() {
-    zt_pick \
-        en='Auto-rotate · Recommended' \
-        zh='自动轮换 · 推荐' \
-        fr='Rotation auto · Recommandé' \
-        id='Rotasi otomatis · Disarankan' \
-        ja='自動ローテーション · 推奨' \
-        ko='자동 순환 · 권장'
-}
-
-_pick_unreachable() {
-    zt_pick \
-        en='Unreachable' \
-        zh='无法连接' \
-        fr='Inaccessible' \
-        id='Tidak dapat dijangkau' \
-        ja='接続不可' \
-        ko='연결할 수 없음'
+        en='This mirror is unreachable.' \
+        zh='该镜像无法连接。' \
+        fr='Ce miroir est inaccessible.' \
+        id='Cermin ini tidak dapat dijangkau.' \
+        ja='このミラーには接続できません。' \
+        ko='이 미러에는 연결할 수 없습니다.'
 }
 
 _pick_progress_msg() {
@@ -86,69 +56,18 @@ _pick_custom_unset() {
         ko='사용자 지정 또는 설정되지 않음'
 }
 
-# Writes sorted state to $2 and JSON items array (without outer []) to $3.
-# Reads raw state lines from $1: idx\tid\tregion\tstatus\tms\tline.
-# $4 = current entry id, $5 = user region (sort order), $6 = recommended region.
-build_sorted_items() {
-    _bsi_state=$1 _bsi_snap=$2 _bsi_out=$3 _bsi_cur=$4 _bsi_ureg=$5 _bsi_kreg=$6
-    _bsi_is_zh=0
-    case $ZT_LOCALE in zh|zh-*) _bsi_is_zh=1 ;; esac
-
-    _bsi_r_global=$(region_name global)
-    _bsi_r_asia=$(region_name asia)
-    _bsi_r_europe=$(region_name europe)
-    _bsi_r_na=$(region_name north-america)
-    _bsi_r_sa=$(region_name south-america)
-    _bsi_r_oc=$(region_name oceania)
-    _bsi_r_af=$(region_name africa)
-    _bsi_r_cn=$(region_name china)
-    _bsi_r_ru=$(region_name russia)
-    _bsi_r_all=$(region_name all)
-    _bsi_sub_grp=$(_pick_group_sub)
-    _bsi_sub_grp_rec=$(_pick_group_rec_sub)
-    _bsi_sub_off=$(_pick_official_default)
-    _bsi_sub_fail=$(_pick_unreachable)
-
-    awk -F'\t' -v OFS='\t' -v ureg="$_bsi_ureg" -v kreg="$_bsi_kreg" '
-        {
-            idx=$1; id=$2; reg=$3; st=$4; ms=$5; line=$6
-            tier=3; sub_t=0; sms=ms
-            if (st == "group") {
-                tier=0
-                sub_t = (reg == kreg) ? 0 : (reg == ureg ? 1 : (reg == "global" ? 2 : 3))
-            } else if (st == "official") {
-                tier=2; sub_t=1
-            } else if (st == "fail") {
-                tier=4; sub_t=0
-            } else {
-                tier = (reg == ureg) ? 1 : (reg == "global" ? 2 : 3)
-            }
-            if (st == "pending") sms = 900000 + idx
-            print tier, sub_t, sms, idx, id, reg, st, line
-        }
-    ' "$_bsi_state" | sort -t'	' -k1,1n -k2,2n -k3,3n -k4,4n | \
-    awk -F'\t' -v OFS='\t' \
-        -v cur="$_bsi_cur" \
-        -v is_zh="$_bsi_is_zh" \
-        -v r_global="$_bsi_r_global" \
-        -v r_asia="$_bsi_r_asia" \
-        -v r_europe="$_bsi_r_europe" \
-        -v r_na="$_bsi_r_na" \
-        -v r_sa="$_bsi_r_sa" \
-        -v r_oc="$_bsi_r_oc" \
-        -v r_af="$_bsi_r_af" \
-        -v r_cn="$_bsi_r_cn" \
-        -v r_ru="$_bsi_r_ru" \
-        -v r_all="$_bsi_r_all" \
-        -v sub_grp="$_bsi_sub_grp" \
-        -v sub_grp_rec="$_bsi_sub_grp_rec" \
-        -v sub_off="$_bsi_sub_off" \
-        -v sub_fail="$_bsi_sub_fail" \
-        -v kreg="$_bsi_kreg" \
-        -v snap_file="$_bsi_snap.tmp" \
-        -v items_file="$_bsi_out" \
-        -f "$ZT_PLUGIN_DIR/scripts/build-items.awk"
-    mv "$_bsi_snap.tmp" "$_bsi_snap"
+# Prints the localized label for a mirror entry id; an empty id means unset.
+_current_label() {
+    if [ -n "$1" ]; then
+        _ctl=$(entry_line "$1")
+        if [ -n "$_ctl" ]; then
+            localized_label "$_ctl"
+        else
+            printf '%s' "$1"
+        fi
+    else
+        _pick_custom_unset
+    fi
 }
 
 # Waits for running probes, merges completed results into state, and pushes UI update.
@@ -173,15 +92,20 @@ flush_probe_batch() {
     done < "$_fpb_state"
     mv "$_fpb_new" "$_fpb_state"
     [ -f "$ZT_PLUGIN_DATA/current_${ZT_ENV_ID}" ] && _fpb_cur=$(cat "$ZT_PLUGIN_DATA/current_${ZT_ENV_ID}")
-    build_sorted_items "$_fpb_state" "$_fpb_snap" "$_fpb_out" "$_fpb_cur" "$_fpb_ureg" "$_fpb_kreg"
-    _fpb_items=$(cat "$_fpb_out")
+    _fpb_done_now=0
     if [ "$_fpb_final" -eq 1 ] || [ "$_fpb_measured" -ge "$_fpb_total" ]; then
+        _fpb_done_now=1
+    fi
+    build_sorted_items "$_fpb_state" "$_fpb_snap" "$_fpb_out" "$_fpb_cur" "$_fpb_ureg" "$_fpb_kreg" \
+        "$_fpb_done_now"
+    _fpb_items=$(cat "$_fpb_out")
+    if [ "$_fpb_done_now" -eq 1 ]; then
         _fpb_msg=$(_pick_done_msg "$_fpb_total")
         _FPB_SENT_DONE=1
     else
         _fpb_msg=$(_pick_progress_msg "$_fpb_measured" "$_fpb_total")
     fi
-    printf '{"ui":{"items":[%s],"message":%s}}\n' \
+    printf '{"ui":{"items":%s,"message":%s}}\n' \
         "$_fpb_items" "$(zt_json_string "$_fpb_msg")"
 }
 
@@ -194,16 +118,7 @@ case $ZT_KIND in
 
         _cur=$(current_entry)
         printf '%s\n' "$_cur" > "$ZT_PLUGIN_DATA/current_${ZT_ENV_ID}" 2>/dev/null || true
-        if [ -n "$_cur" ]; then
-            _cur_line=$(entry_line "$_cur")
-            if [ -n "$_cur_line" ]; then
-                _cur_label=$(localized_label "$_cur_line")
-            else
-                _cur_label=$_cur
-            fi
-        else
-            _cur_label=$(_pick_custom_unset)
-        fi
+        _cur_label=$(_current_label "$_cur")
 
         _ureg=$(user_region)
         _kreg=$(recommended_region)
@@ -244,7 +159,7 @@ case $ZT_KIND in
             [ -n "$_jmsg" ] && _msg_part=",\"message\":$(zt_json_string "$_jmsg")"
         fi
 
-        printf '{"ok":true,"values":{"current":%s},"items":[%s]%s}\n' \
+        printf '{"ok":true,"values":{"current":%s},"items":%s%s}\n' \
             "$(zt_json_string "$_cur_label")" "$_items" "$_msg_part"
 
         # Probe in sorted region order so the user's local mirrors appear first.
@@ -320,24 +235,33 @@ case $ZT_KIND in
 
             mirrors)
                 _item=$ZT_VALUE_item
-                perform_switch "$_item" || exit 0
-                _cur_label=$(localized_label "$(entry_line "$_item")")
                 _snap="$ZT_PLUGIN_DATA/measure_${ZT_ENV_ID}"
-                _tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/ztitems.XXXXXX") || exit 1
+
+                # A row still listed while probes run can already be known
+                # unreachable; it must not become the new source.
                 if [ -f "$_snap" ]; then
-                    build_sorted_items "$_snap" "$_snap" "$_tmp_dir/items" "$_item" "$(user_region)" "$(recommended_region)"
+                    _st=$(awk -F'\t' -v _id="$_item" '$2 == _id { print $4; exit }' "$_snap")
+                    if [ "$_st" = "fail" ]; then
+                        zt_fail "$(_pick_cant_switch)"
+                        exit 0
+                    fi
+                fi
+
+                perform_switch "$_item" || exit 0
+                _cur_label=$(_current_label "$_item")
+                _tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/ztitems.XXXXXX") || exit 1
+                _done_now=0
+                [ "$(cat "$ZT_PLUGIN_DATA/measure_done_${ZT_ENV_ID}" 2>/dev/null)" = "1" ] && _done_now=1
+                if [ -f "$_snap" ]; then
+                    build_sorted_items "$_snap" "$_snap" "$_tmp_dir/items" "$_item" \
+                        "$(user_region)" "$(recommended_region)" "$_done_now"
                     _items=$(cat "$_tmp_dir/items")
                 else
-                    _items=''
+                    _items='[]'
                 fi
                 rm -rf "$_tmp_dir"
-                if [ -n "$_items" ]; then
-                    printf '{"ok":true,"values":{"current":%s},"items":[%s],"message":%s}\n' \
-                        "$(zt_json_string "$_cur_label")" "$_items" "$(zt_json_string "$SWITCH_MSG")"
-                else
-                    printf '{"ok":true,"values":{"current":%s},"message":%s}\n' \
-                        "$(zt_json_string "$_cur_label")" "$(zt_json_string "$SWITCH_MSG")"
-                fi
+                printf '{"ok":true,"values":{"current":%s},"items":%s,"message":%s}\n' \
+                    "$(zt_json_string "$_cur_label")" "$_items" "$(zt_json_string "$SWITCH_MSG")"
                 ;;
 
             *)

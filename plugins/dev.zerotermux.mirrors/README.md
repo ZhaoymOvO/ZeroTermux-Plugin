@@ -10,8 +10,9 @@ environment's package configuration to the mirror you pick.
   the current mirror, a **Use fastest mirror** button and the mirror list.
   The list opens immediately sorted by your region (inferred from locale
   and timezone), then streams measured latencies in batches and re-sorts
-  within each region. Unreachable mirrors are marked unreachable and
-  placed at the bottom.
+  within each region. Once every probe finishes, unreachable mirrors
+  leave the list; the **Unreachable mirrors** row at the bottom opens a
+  page that lists them as plain, non-selectable rows.
 - Tap **Use fastest mirror** to switch to the lowest-latency reachable
   mirror after confirmation, or tap any row in the list and confirm.
 - On Termux, official mirror groups (auto-rotating, recommended) appear
@@ -23,7 +24,8 @@ environment's package configuration to the mirror you pick.
 - The environment details page shows the localized current mirror name in
   an info row.
 - The measurement sends one HTTP request per mirror (8 seconds timeout,
-  4 seconds on Termux); unreachable mirrors remain selectable.
+  4 seconds on Termux); a mirror already known to be unreachable cannot
+  be picked.
 
 ## Mirror list
 
@@ -155,4 +157,5 @@ sh "$ZT_PLUGIN_DIR/scripts/mirrors.sh" < /dev/null
 
 `ui.event` additionally needs `ZT_VALUE_component=mirrors` and
 `ZT_VALUE_item=<mirror id>` (or `ZT_VALUE_component=fastest`); `info`
-uses `scripts/mirrors-info.sh`.
+uses `scripts/mirrors-info.sh`, and the unreachable page uses
+`scripts/unreachable.sh`.

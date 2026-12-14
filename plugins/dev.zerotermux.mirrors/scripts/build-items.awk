@@ -28,26 +28,31 @@ BEGIN { items = ""; rec_marked = 0 }
     split(line, pf, "|")
     title = (is_zh == 1 && pf[4] != "") ? pf[4] : pf[3]
     rl = reg_label(reg)
-    if (st == "group") {
-        if (!rec_marked && reg == kreg) {
-            subtxt = sub_grp_rec
-            rec_marked = 1
-        } else {
-            subtxt = sub_grp
+    # The mirrors list keeps every row until measurement is done; failed rows
+    # then live on the unreachable page only. mode "fails" lists just those.
+    show = (mode == "fails") ? (st == "fail") : !(done == 1 && st == "fail")
+    if (show) {
+        if (st == "group") {
+            if (!rec_marked && reg == kreg) {
+                subtxt = sub_grp_rec
+                rec_marked = 1
+            } else {
+                subtxt = sub_grp
+            }
         }
+        else if (st == "official") subtxt = rl " · " sub_off
+        else if (st == "ok") subtxt = rl " · " sms " ms"
+        else if (st == "fail") subtxt = sub_fail
+        else subtxt = rl
+        sel = (id == cur) ? ",\"selected\":true" : ""
+        item = "{\"id\":" jstr(id) ",\"title\":" jstr(title) ",\"subtitle\":" jstr(subtxt) sel "}"
+        items = (items == "" ? item : items "," item)
     }
-    else if (st == "official") subtxt = rl " · " sub_off
-    else if (st == "ok") subtxt = rl " · " sms " ms"
-    else if (st == "fail") subtxt = sub_fail
-    else subtxt = rl
-    sel = (id == cur) ? ",\"selected\":true" : ""
-    item = "{\"id\":" jstr(id) ",\"title\":" jstr(title) ",\"subtitle\":" jstr(subtxt) sel "}"
-    items = (items == "" ? item : items "," item)
     print idx, id, reg, st, sms, line > snap_file
 }
 
 END {
-    printf "%s", items > items_file
+    printf "[%s]", items > items_file
     close(snap_file)
     close(items_file)
 }
