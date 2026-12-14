@@ -222,6 +222,27 @@ class CheckManifestTests(unittest.TestCase):
         problems = self.check_manifest(manifest, {"pages/p.json": json.dumps(page)})
         self.assertTrue(any("info" in p and "'en'" in p for p in problems))
 
+    def test_page_action_value_text_object(self):
+        manifest = base_manifest()
+        manifest["contributes"]["pages"] = [
+            {"id": "p", "title": {"en": "P"}, "file": "pages/p.json", "script": "scripts/main.sh"}
+        ]
+        page = {
+            "components": [
+                {
+                    "type": "action",
+                    "id": "entry",
+                    "title": {"en": "Entry"},
+                    "value": {"en": "14", "zh": "14 个"},
+                    "action": {"type": "page", "page": "p"},
+                }
+            ]
+        }
+        self.assertEqual(self.check_manifest(manifest, {"pages/p.json": json.dumps(page)}), [])
+        page["components"][0]["value"] = {"zh": "14 个"}
+        problems = self.check_manifest(manifest, {"pages/p.json": json.dumps(page)})
+        self.assertTrue(any("value" in p and "'en'" in p for p in problems))
+
     def test_panel_info_text_object(self):
         manifest = base_manifest()
         manifest["contributes"]["panels"][0]["info"] = {"en": "A note"}

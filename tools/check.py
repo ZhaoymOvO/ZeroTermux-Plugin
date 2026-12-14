@@ -500,7 +500,7 @@ def check_panel_schema(data, path, problems):
 PAGE_COMPONENT_KEYS = {
     "heading": {"type", "id", "text"},
     "info": {"type", "id", "label", "value"},
-    "action": {"type", "id", "title", "icon", "action"},
+    "action": {"type", "id", "title", "icon", "action", "value"},
     "text": {"type", "id", "label", "multiline", "password", "placeholder", "value"},
     "number": {"type", "id", "label", "min", "max", "step", "value"},
     "toggle": {"type", "id", "label", "value"},
@@ -584,6 +584,8 @@ def check_page_schema(data, path, ui_target_ids, problems):
                 check_text_object(comp.get("value"), f"{where}.value", problems)
         elif ctype == "action":
             check_text_object(comp.get("title"), f"{where}.title", problems)
+            if comp.get("value") is not None:
+                check_text_object(comp.get("value"), f"{where}.value", problems)
             check_page_action(comp.get("action"), f"{where}.action", ui_target_ids, problems)
         elif ctype == "list":
             if comp.get("title") is not None:
