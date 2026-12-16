@@ -120,13 +120,19 @@ flush_probe_batch() {
     build_sorted_items "$_fpb_state" "$_fpb_snap" "$_fpb_out" "$_fpb_cur" "$_fpb_ureg" "$_fpb_kreg" \
         "$_fpb_done_now"
     _fpb_items=$(cat "$_fpb_out")
-    # The unreachable entry only appears once measuring is done and a row failed;
-    # `false` is the app's way of hiding the action row.
+    # The unreachable entry only appears once measuring is done and a row failed,
+    # and the fastest button hides once measuring is done with no reachable mirror;
+    # `false` is the app's way of hiding an action or buttons row.
     _fpb_ujson=false
+    _fpb_fjson=true
     if [ "$_fpb_done_now" -eq 1 ]; then
         _fpb_fails=$(awk -F'	' '$4 == "fail" { c++ } END { print c+0 }' "$_fpb_snap")
         if [ "$_fpb_fails" -gt 0 ]; then
             _fpb_ujson=$(zt_json_string "$(_pick_unreach_count "$_fpb_fails")")
+        fi
+        _fpb_oks=$(awk -F'	' '$4 == "ok" { c++ } END { print c+0 }' "$_fpb_snap")
+        if [ "$_fpb_oks" -eq 0 ]; then
+            _fpb_fjson=false
         fi
     fi
     if [ "$_fpb_done_now" -eq 1 ]; then
@@ -135,8 +141,8 @@ flush_probe_batch() {
     else
         _fpb_msg=$(_pick_progress_msg "$_fpb_measured" "$_fpb_total")
     fi
-    printf '{"ui":{"items":%s,"values":{"unreachable":%s},"message":%s}}\n' \
-        "$_fpb_items" "$_fpb_ujson" "$(zt_json_string "$_fpb_msg")"
+    printf '{"ui":{"items":%s,"values":{"unreachable":%s,"fastest":%s},"message":%s}}\n' \
+        "$_fpb_items" "$_fpb_ujson" "$_fpb_fjson" "$(zt_json_string "$_fpb_msg")"
 }
 
 case $ZT_KIND in

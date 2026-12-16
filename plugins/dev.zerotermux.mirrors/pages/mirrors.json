@@ -70,12 +70,12 @@
       "type": "empty",
       "id": "none",
       "text": {
-        "en": "Nothing to show",
-        "zh": "暂无内容",
-        "fr": "Rien à afficher",
-        "id": "Belum ada yang ditampilkan",
-        "ja": "表示するものがありません",
-        "ko": "표시할 항목이 없습니다"
+        "en": "No reachable mirrors",
+        "zh": "没有能连接的镜像",
+        "fr": "Aucun miroir accessible",
+        "id": "Tidak ada cermin yang dapat dijangkau",
+        "ja": "接続できるミラーがありません",
+        "ko": "연결할 수 있는 미러가 없습니다"
       }
     }
   ]
