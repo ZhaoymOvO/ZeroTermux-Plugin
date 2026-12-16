@@ -129,6 +129,23 @@ def read_json_file(path, problems):
         return None
 
 
+ICON_PATH_RE = re.compile(r'<path\s+d="[^"]+"(\s+fill-rule="(evenodd|nonzero)")?\s*/>')
+
+
+def check_icon(full_path, rel, problems):
+    """The plugin icon: a 24x24 SVG of paths only. The app tints it with the theme color, so
+    colors, styles, scripts, links and other elements are refused."""
+    with open(full_path, encoding="utf-8") as handle:
+        text = handle.read().strip()
+    match = re.fullmatch(r'<svg\s+xmlns="http://www\.w3\.org/2000/svg"\s+viewBox="0 0 24 24"\s*>(.*)</svg>', text, re.S)
+    if not match:
+        problems.add(rel, 'icon must be <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"> with paths only')
+        return
+    body = match.group(1).strip()
+    if not ICON_PATH_RE.search(body) or ICON_PATH_RE.sub("", body).strip():
+        problems.add(rel, 'icon may only hold <path d="..."/> elements, optionally with fill-rule')
+
+
 def check_manifest(manifest, root, problems):
     """plugin.json rules for schema 2; also collects referenced package paths.
 
@@ -165,6 +182,11 @@ def check_manifest(manifest, root, problems):
 
     referenced = set()
     script_paths = set()
+    icon = manifest.get("icon")
+    if icon is not None:
+        icon_path = check_path(icon, "plugin.json icon", problems, referenced)
+        if icon_path and os.path.isfile(os.path.join(root, icon_path)):
+            check_icon(os.path.join(root, icon_path), icon_path, problems)
 
     environments = manifest.get("environments")
     if environments is not None:

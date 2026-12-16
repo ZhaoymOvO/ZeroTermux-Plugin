@@ -3,6 +3,7 @@
   "id": "dev.zerotermux.termux-config",
   "version": "1.0.0",
   "minAppVersion": 3,
+  "icon": "icon.svg",
   "name": {
     "en": "Terminal config",
     "zh": "终端配置文件",

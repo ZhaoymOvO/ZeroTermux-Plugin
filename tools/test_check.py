@@ -112,6 +112,28 @@ class CheckManifestTests(unittest.TestCase):
         problems = self.check_manifest(manifest)
         self.assertTrue(any("path" in p or "segment" in p for p in problems))
 
+    def test_icon_with_paths_passes(self):
+        manifest = base_manifest()
+        manifest["icon"] = "icon.svg"
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/></svg>\n'
+        self.assertEqual(self.check_manifest(manifest, {"icon.svg": svg}), [])
+
+    def test_icon_with_color_or_other_elements_fails(self):
+        manifest = base_manifest()
+        manifest["icon"] = "icon.svg"
+        for svg in (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="red"/></svg>',
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle r="4"/></svg>',
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M4 4h16v16H4z"/></svg>',
+        ):
+            problems = self.check_manifest(manifest, {"icon.svg": svg})
+            self.assertTrue(any("icon" in p for p in problems), svg)
+
+    def test_icon_file_missing(self):
+        manifest = base_manifest()
+        manifest["icon"] = "icon.svg"
+        self.assertTrue(any("missing" in p for p in self.check_manifest(manifest)))
+
     def test_referenced_file_missing(self):
         manifest = base_manifest()
         manifest["contributes"]["infoRows"][0]["script"] = "scripts/nope.sh"

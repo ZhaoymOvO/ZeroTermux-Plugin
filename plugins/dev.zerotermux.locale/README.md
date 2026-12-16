@@ -91,3 +91,8 @@ sh "$ZT_PLUGIN_DIR/scripts/language.sh" < /dev/null
 
 `panel.submit` additionally needs `ZT_VALUE_language=<locale>`; `info`
 uses `scripts/language-info.sh`.
+
+## Icon
+
+`icon.svg` is the "language" icon of Material Icons by Google, licensed under
+the Apache License 2.0.

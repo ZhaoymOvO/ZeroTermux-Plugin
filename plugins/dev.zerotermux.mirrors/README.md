@@ -159,3 +159,8 @@ sh "$ZT_PLUGIN_DIR/scripts/mirrors.sh" < /dev/null
 `ZT_VALUE_item=<mirror id>` (or `ZT_VALUE_component=fastest`); `info`
 uses `scripts/mirrors-info.sh`, and the unreachable page uses
 `scripts/unreachable.sh`.
+
+## Icon
+
+`icon.svg` is the "swap_horiz" icon of Material Icons by Google, licensed under
+the Apache License 2.0.

@@ -56,3 +56,8 @@ printf '{"protocol":2,"kind":"action","locale":"en","environment":{"id":1,"os":{
 ```
 
 Set `ZT_KIND=info` to test the presence check.
+
+## Icon
+
+`icon.svg` is the "tune" icon of Material Icons by Google, licensed under
+the Apache License 2.0.

@@ -3,6 +3,7 @@
   "id": "dev.zerotermux.mirrors",
   "version": "1.2.0",
   "minAppVersion": 3,
+  "icon": "icon.svg",
   "name": {
     "en": "Mirror switcher",
     "zh": "换源助手",

@@ -3,6 +3,7 @@
   "id": "dev.zerotermux.locale",
   "version": "1.0.2",
   "minAppVersion": 1,
+  "icon": "icon.svg",
   "name": {
     "en": "System language",
     "zh": "系统语言",

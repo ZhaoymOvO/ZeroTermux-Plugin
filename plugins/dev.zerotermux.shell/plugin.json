@@ -3,6 +3,7 @@
   "id": "dev.zerotermux.shell",
   "version": "1.0.0",
   "minAppVersion": 3,
+  "icon": "icon.svg",
   "name": {
     "en": "Default shell",
     "zh": "默认 shell",
