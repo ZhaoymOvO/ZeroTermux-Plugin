@@ -9,20 +9,20 @@ case $ZT_KIND in
         if [ -n "$_cur" ]; then
             _label=$(locale_label "$_cur")
             zt_text "$(zt_pick \
-                en="Language: $_label ($_cur)" \
-                zh="语言：$_label（$_cur）" \
-                fr="Langue : $_label ($_cur)" \
-                id="Bahasa: $_label ($_cur)" \
-                ja="言語: $_label ($_cur)" \
-                ko="언어: $_label ($_cur)")"
+                en="$_label ($_cur)" \
+                zh="$_label（$_cur）" \
+                fr="$_label ($_cur)" \
+                id="$_label ($_cur)" \
+                ja="$_label ($_cur)" \
+                ko="$_label ($_cur)")"
         else
             zt_text "$(zt_pick \
-                en='Language: not set' \
-                zh='语言：未设置' \
-                fr='Langue : non définie' \
-                id='Bahasa: belum diatur' \
-                ja='言語: 未設定' \
-                ko='언어: 설정되지 않음')"
+                en='Not set' \
+                zh='未设置' \
+                fr='Non définie' \
+                id='Belum diatur' \
+                ja='未設定' \
+                ko='설정되지 않음')"
         fi
         ;;
     *)
