@@ -5,16 +5,17 @@ data for the language you pick and makes it the default for new terminals.
 
 ## What it does
 
-- Environment details → Plugins → **System language** opens a picker with
-  the languages the plugin supports, each labelled in its own language.
-  The current language is preselected.
+- Environment details shows one **System language** row with the current
+  language below its name; tapping it opens a picker with the languages the
+  plugin supports, each labelled in its own language. The current language
+  is preselected; when none is set yet, nothing is selected and **Apply**
+  stays unavailable until you pick one.
 - After you confirm, the plugin runs in the background: it installs the
   language data with the distribution's package manager, regenerates the
   locale, writes the distribution's locale configuration file and a
   `/etc/profile.d/` snippet, then reports progress. The new language takes
   effect in terminals opened afterwards; already-running sessions keep
   their environment.
-- The environment details page shows the current language in an info row.
 
 ## Supported languages
 

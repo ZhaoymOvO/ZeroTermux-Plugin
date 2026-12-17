@@ -6,7 +6,8 @@ environment's package configuration to the mirror you pick.
 
 ## What it does
 
-- Environment details → Plugins → **Mirror switcher** opens a page showing
+- Environment details shows one **Mirror switcher** row with the current
+  mirror's localized name below its name; tapping it opens a page showing
   the current mirror, a **Use fastest mirror** button and the mirror list.
   The list opens immediately sorted by your region (inferred from locale
   and timezone), then streams measured latencies in batches and re-sorts
@@ -21,8 +22,10 @@ environment's package configuration to the mirror you pick.
   configuration, then refreshes the package index in the background and
   reports progress. The new mirror takes effect immediately for package
   operations.
-- The environment details page shows the localized current mirror name in
-  an info row.
+- When measuring finishes and no mirror is reachable, the list reads
+  **No reachable mirrors** and **Use fastest mirror** is hidden. Hiding the
+  button needs ZeroTermux-Next 1.0.0-ep.3 or later; older versions keep
+  showing it.
 - The measurement sends one HTTP request per mirror (8 seconds timeout,
   4 seconds on Termux); a mirror already known to be unreachable cannot
   be picked.

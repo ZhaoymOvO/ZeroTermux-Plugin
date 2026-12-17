@@ -8,7 +8,7 @@ Plugins add color schemes, extra keys, terminal menu items, pages and panels, en
 
 ## Install a plugin
 
-Open the plugin market in ZeroTermux-Next. Plugins from this repository appear there once a maintainer has listed them.
+Open the Plugins tab in ZeroTermux-Next. Plugins from this repository appear there once a maintainer has listed them.
 
 ## Make a plugin
 

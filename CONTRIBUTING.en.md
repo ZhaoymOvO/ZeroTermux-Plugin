@@ -2,7 +2,7 @@
 
 # Submitting a plugin
 
-To share a plugin with other ZeroTermux-Next users, open a pull request against this repository. Once it is reviewed and merged, a maintainer packages it and lists it in the app's plugin market as a community plugin, credited to you.
+To share a plugin with other ZeroTermux-Next users, open a pull request against this repository. Once it is reviewed and merged, a maintainer packages it and lists it in the app's plugin list as a community plugin, credited to you.
 
 ## Before you start
 
@@ -14,7 +14,7 @@ To share a plugin with other ZeroTermux-Next users, open a pull request against 
 
 1. Fork this repository and put the plugin in `plugins/<plugin id>/`: `plugin.json`, scripts and data files, `README.md`, and `LICENSE`.
 2. Run `python3 tools/check.py plugins/<plugin id>` until it passes.
-3. Run `python3 tools/pack.py plugins/<plugin id>`, install the package with "Install from file" in the plugin market of a development build, and go through the main actions on every distribution the plugin declares.
+3. Run `python3 tools/pack.py plugins/<plugin id>`, install the package in a development build: on the Plugins tab, tap "Add plugin" in the top bar and use "Install from file", and go through the main actions on every distribution the plugin declares.
 4. Open a pull request and fill in the template: what the plugin does, which files it changes, which distributions and runtimes you tested, and screenshots.
 
 ## What review checks

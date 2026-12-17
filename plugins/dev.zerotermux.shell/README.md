@@ -1,8 +1,7 @@
 # Default shell (dev.zerotermux.shell)
 
-Chooses the shell new terminal sessions start with — the same choice the
-built-in "Default shell" dialog offers, working like `chsh` inside the
-environment.
+Chooses the shell new terminal sessions start with, working like `chsh`
+inside the environment.
 
 ## What it does
 
