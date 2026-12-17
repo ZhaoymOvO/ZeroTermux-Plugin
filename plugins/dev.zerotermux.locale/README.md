@@ -50,10 +50,10 @@ sessions regardless of the distribution's own locale plumbing.
 
 ## Where it does not appear
 
-- **Termux** and **chroot-ng** environments: `requires.root` hides the
-  plugin where `environment.root` is false. Termux runs on Android's C
-  library, which has no locale mechanism to configure; chroot-ng has no
-  root, so package installs and system files cannot be changed reliably.
+- **Termux** environments: `requires.root` hides the plugin where
+  `environment.root` is false. Termux runs on Android's C library, which has
+  no locale mechanism to configure. chroot-ng environments count as root, so
+  the plugin appears there.
 - The manifest `environments` list covers the download catalog's rootfs
   distributions only.
 
