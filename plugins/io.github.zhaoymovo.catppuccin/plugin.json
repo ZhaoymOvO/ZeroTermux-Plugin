@@ -5,7 +5,7 @@
   "minAppVersion": 1,
   "name": {
     "en": "Catppuccin color scheme",
-    "zh": "Catppuccin 颜色方案",
+    "zh": "Catppuccin 配色方案",
     "fr": "Jeu de couleurs Catppuccin",
     "id": "Skema warna Catppuccin",
     "ja": "Catppuccin カラースキーム",
@@ -13,7 +13,7 @@
   },
   "summary": {
     "en": "Catppuccin color scheme for terminal",
-    "zh": "用于终端的 Catppuccin 颜色方案",
+    "zh": "用于终端的 Catppuccin 配色方案",
     "fr": "Jeu de couleurs Catppuccin pour le terminal",
     "id": "Skema warna Catppuccin untuk terminal",
     "ja": "ターミナルへの Catppuccin カラースキーム",
@@ -25,7 +25,7 @@
     "fr": "Fournit les jeux de couleurs Catppuccin (Latte, Frappé, Macchiato, Mocha) pour le terminal ZeroTermux-Next.",
     "id": "Menyediakan skema warna Catppuccin (Latte, Frappé, Macchiato, Mocha) untuk terminal ZeroTermux-Next.",
     "ja": "ZeroTermux-Next ターミナル向けの Catppuccin カラースキーム（Latte、Frappé、Macchiato、Mocha）を提供します。",
-    "ko": "ZeroTermux-Next 터미널용 Catppuccin 색상 테마(Latte, Frappé, Macchiato, Mocha)를 제공합니다."
+    "ko": "ZeroTermux-Next 터미널용 Catppuccin 색상 테마（Latte, Frappé, Macchiato, Mocha）를 제공합니다."
   },
   "developer": "ZhaoymOvO",
   "license": "MPL-2.0",
@@ -36,8 +36,8 @@
         "id": "catppuccin-latte",
         "name": {
           "en": "Catppuccin Latte (bright)",
-          "zh": "Catppuccin Latte (亮色主题)",
-          "ja": "Catppuccin Latte (明るい)"
+          "zh": "Catppuccin Latte（亮色）",
+          "ja": "Catppuccin Latte（明るい）"
         },
         "file": "colors/catppuccin-latte.json"
       },
